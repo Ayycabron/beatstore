@@ -1,9 +1,9 @@
 .page { max-width: 760px; padding: clamp(40px, 7vw, 96px) 0 0; }
-.h1 { font-size: clamp(56px, 9vw, 128px); margin: 20px 0 32px; }
-.page section { padding: 28px 0; border-top: 1px solid var(--line-strong); }
-.page h2 { font-family: var(--font-display); font-stretch: 62%; font-weight: 900; font-size: 28px; line-height: 1; text-transform: uppercase; margin: 0 0 12px; }
+.h1 { font-size: clamp(48px, 8vw, 104px); margin: 20px 0 32px; }
+.page section { padding: 28px 0; border-top: 1px solid var(--line); }
+.page h2 { font-family: var(--font-display); font-weight: 700; font-size: 24px; letter-spacing: -0.02em; line-height: 1.1; margin: 0 0 12px; }
 .page p { color: var(--text-2); margin: 0 0 10px; font-size: 13.5px; }
 .facts { display: grid; grid-template-columns: 180px 1fr; gap: 12px 24px; margin: 0 0 16px; }
-.facts dt { font-family: var(--font-mono); font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-3); padding-top: 3px; }
+.facts dt { font-size: 13px; color: var(--text-3); padding-top: 3px; }
 .facts dd { margin: 0; color: var(--text-2); }
 @media (max-width: 600px) { .facts { grid-template-columns: 1fr; gap: 4px; } .facts dd { margin-bottom: 12px; } }

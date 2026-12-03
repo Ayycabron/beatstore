@@ -15,3 +15,12 @@ export function hueOf(str) {
   for (const c of str) h = (h * 31 + c.charCodeAt(0)) >>> 0
   return h % 360
 }
+
+// Instagram : accepte « @pseudo », « pseudo » ou une URL complète.
+export function instagram(value) {
+  const v = String(value || '').trim()
+  if (!v) return null
+  const handle = v.replace(/[?#].*$/, '').replace(/\/+$/, '').split('/').pop().replace(/^@/, '')
+  if (!handle) return null
+  return { handle: `@${handle}`, url: `https://instagram.com/${handle}` }
+}

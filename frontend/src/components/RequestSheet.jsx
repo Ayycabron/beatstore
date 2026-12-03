@@ -52,24 +52,19 @@ export default function RequestSheet({ beat, usages, site, onClose }) {
         <span className={styles.grabber} aria-hidden="true" />
         <button className={styles.close} onClick={close} aria-label="Fermer"><Close size={18} /></button>
 
-        <div className={styles.slip}>
-          <span>Bon de demande</span>
-          <span>Réf. {beat.slug.slice(0, 10).toUpperCase()}</span>
-        </div>
-
         <div className={styles.beat}>
-          <Cover beat={beat} size={64} radius={4} />
+          <Cover beat={beat} size={68} radius={16} />
           <div>
-            <span className="eyebrow">Recevoir la prod</span>
+            <span className={styles.kicker}>Recevoir la prod</span>
             <h2 id="req-title" className={styles.title}>{beat.title}</h2>
-            <span className="mono muted">{[beat.bpm && `${beat.bpm} BPM`, beat.key, ...beat.tags].filter(Boolean).join(' · ')}</span>
+            <span className={styles.meta}>{[beat.bpm && `${beat.bpm} BPM`, beat.key, ...beat.tags].filter(Boolean).join(' · ')}</span>
           </div>
         </div>
 
         {status.done ? (
           <div className={styles.done}>
             <div className={styles.checkmark}><Check size={30} /></div>
-            <h3>C'est parti.</h3>
+            <h3>C'est <span className="accent-word">parti.</span></h3>
             <p className="muted">
               {status.done.autoSent
                 ? <>Le lien de téléchargement vient d'arriver sur <b>{form.email}</b>. Les licences suivent.</>

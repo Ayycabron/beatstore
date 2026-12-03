@@ -71,8 +71,8 @@ export default function RequestCard({ r, token, usages, beat, autoLink, onChange
       <div className={s.step}>
         <span className={s.stepLabel}>2 · Licences</span>
         <div className={s.inline}>
-          <button className="btn btn-soft btn-sm" onClick={() => setOffersOpen(!offersOpen)}>{offersOpen ? 'Annuler' : 'Envoyer les licences…'}</button>
-          <button className="btn btn-soft btn-sm" onClick={onContract}>Générer le contrat</button>
+          <button className="btn btn-sm" onClick={() => setOffersOpen(!offersOpen)}>{offersOpen ? 'Annuler' : 'Envoyer les licences…'}</button>
+          <button className="btn btn-sm" onClick={onContract}>Générer le contrat</button>
           <select className={`input ${s.statusSelect}`} value={r.status} onChange={(e) => act('status', 'status', { status: e.target.value })} aria-label="Statut">
             {Object.entries(STATUS).map(([k, label]) => <option key={k} value={k}>{label}</option>)}
           </select>

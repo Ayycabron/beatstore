@@ -1,11 +1,9 @@
-.footer { margin-top: 64px; padding-top: 28px; border-top: 2px solid var(--ink); overflow: hidden; }
-.inner { container-type: inline-size; }
-.top { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
-.links { display: flex; gap: 20px; flex-wrap: wrap; font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; }
+.footer { margin-top: 80px; border-top: 1px solid var(--line); }
+.inner { display: flex; align-items: center; gap: 12px 24px; flex-wrap: wrap; padding-block: 28px; }
+.links { display: flex; gap: 6px 22px; flex-wrap: wrap; font-size: 14px; }
 .links a { color: var(--text-2); text-decoration: none; transition: color 0.2s; }
-.links a:hover { color: var(--accent); }
-.wordmark {
-  font-size: 21.2cqi; line-height: 0.78; margin-top: 36px; white-space: nowrap; color: var(--ink);
-  transform: translateY(12%);
-  user-select: none;
-}
+.links a:hover { color: var(--text); }
+.insta { display: inline-flex; align-items: center; gap: 8px; margin-left: auto; font-size: 14px; color: var(--text); text-decoration: none; }
+.insta:hover { color: var(--accent); }
+.copy { color: var(--text-3); font-size: 13px; }
+.links + .copy { margin-left: auto; }

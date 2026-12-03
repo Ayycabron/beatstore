@@ -1,16 +1,14 @@
 .cover { position: relative; flex-shrink: 0; overflow: hidden; background: var(--bg-hover); aspect-ratio: 1; isolation: isolate; container-type: inline-size; }
 .cover img { width: 100%; height: 100%; object-fit: cover; user-select: none; -webkit-user-drag: none; }
-/* Sans cover : une étiquette de disque, couleur unie tirée du titre */
+/* Sans cover : dégradé dans la palette du site, teinte tirée du titre */
 .generated {
   position: absolute; inset: 0; display: grid; place-items: center;
-  background: hsl(var(--h1) 55% 52%);
-}
-.generated::before {
-  content: ''; position: absolute; width: 34%; aspect-ratio: 1; border-radius: 50%;
-  background: var(--bg); box-shadow: 0 0 0 6cqi hsl(var(--h1) 55% 44%);
+  background:
+    radial-gradient(90% 80% at 80% 15%, hsl(var(--h1) 90% 70% / 0.9), transparent 60%),
+    radial-gradient(90% 90% at 10% 100%, hsl(var(--h2) 70% 55% / 0.85), transparent 65%),
+    #2b1832;
 }
 .generated span {
-  position: absolute; left: 7%; bottom: 5%;
-  font-family: var(--font-display); font-weight: 900; font-stretch: 62%; text-transform: uppercase;
-  font-size: clamp(9px, 26cqi, 110px); line-height: 1; color: rgba(20, 19, 17, 0.85);
+  font-family: var(--font-serif); font-style: italic; font-size: clamp(9px, 46cqi, 120px); line-height: 1;
+  color: rgba(255, 255, 255, 0.92); text-transform: lowercase;
 }

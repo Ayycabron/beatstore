@@ -12,17 +12,19 @@ export const USAGES = {
   sync: 'Pub, vidéo, film, podcast (synchro)',
 };
 
-const ACCENT = '#8B5CF6';
+const ACCENT = '#E23E70';
 
 function layout(inner) {
   return `<!doctype html><html><body style="margin:0;background:#f4f3f8;font-family:Arial,Helvetica,sans-serif;color:#17151f">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:24px 12px">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border-radius:12px;overflow:hidden">
-<tr><td style="background:#0d0c12;padding:20px 28px;color:#fff;font-size:20px;font-weight:bold;letter-spacing:3px">${esc(site.brand)}</td></tr>
+<tr><td style="background:#1a0f1f;padding:20px 28px;color:#f5eee6;font-size:18px;font-weight:bold">${esc(site.emailHeader || 'Prods')}${site.instagram ? ` <span style="color:#ff5c8a;font-weight:normal;font-size:14px">${esc(instaHandle(site.instagram))}</span>` : ''}</td></tr>
 <tr><td style="padding:28px;font-size:15px;line-height:1.6">${inner}</td></tr>
 <tr><td style="padding:16px 28px;background:#faf9fc;color:#77738a;font-size:12px">${esc(site.producerName)} · <a href="${config.siteUrl}" style="color:#77738a">${esc(config.siteUrl.replace(/^https?:\/\//, ''))}</a></td></tr>
 </table></td></tr></table></body></html>`;
 }
+
+const instaHandle = (v) => '@' + String(v).trim().replace(/\/+$/, '').split('/').pop().replace(/^@/, '');
 
 const button = (href, label) =>
   `<a href="${esc(href)}" style="display:inline-block;background:${ACCENT};color:#fff;text-decoration:none;font-weight:bold;padding:12px 22px;border-radius:8px">${esc(label)}</a>`;

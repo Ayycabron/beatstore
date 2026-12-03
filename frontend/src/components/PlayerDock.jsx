@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 import { player, usePlayer, useProgress } from '../player/store.js'
 import { fmtTime } from '../lib/format.js'
 import Waveform from './Waveform.jsx'
+import Cover from './Cover.jsx'
 import { Play, Pause, Next, Prev, Volume, Download } from './Icons.jsx'
 import styles from './PlayerDock.module.css'
 
@@ -27,19 +28,20 @@ export default function PlayerDock({ onRequest }) {
   return (
     <div className={`${styles.dock} no-print`} role="region" aria-label="Lecteur">
       <div className={styles.panel}>
-        <div className={`lcd ${styles.track}`}>
+        <div className={styles.track}>
+          <Cover beat={beat} size={46} radius={12} />
           <div className={styles.info}>
             <b>{beat.title}</b>
-            <span>{[beat.bpm && `${beat.bpm} BPM`, beat.key].filter(Boolean).join(' · ')}{playing ? ' ▶' : ' ❚❚'}</span>
+            <span>{[beat.bpm && `${beat.bpm} BPM`, beat.key, beat.tags[0]].filter(Boolean).join(' · ')}</span>
           </div>
         </div>
 
         <div className={styles.controls}>
-          <button className={`btn btn-dark ${styles.icon}`} onClick={() => player.prev()} aria-label="Précédente"><Prev size={16} /></button>
-          <button className={`btn btn-primary ${styles.play} ${loading ? styles.loading : ''}`} onClick={() => player.toggle()} aria-label={playing ? 'Pause' : 'Lecture'}>
+          <button className={styles.icon} onClick={() => player.prev()} aria-label="Précédente"><Prev size={16} /></button>
+          <button className={`${styles.play} ${loading ? styles.loading : ''}`} onClick={() => player.toggle()} aria-label={playing ? 'Pause' : 'Lecture'}>
             {playing ? <Pause size={18} /> : <Play size={18} />}
           </button>
-          <button className={`btn btn-dark ${styles.icon}`} onClick={() => player.next()} aria-label="Suivante"><Next size={16} /></button>
+          <button className={styles.icon} onClick={() => player.next()} aria-label="Suivante"><Next size={16} /></button>
         </div>
 
         <div className={styles.timeline}>

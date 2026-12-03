@@ -1,31 +1,30 @@
 .intro { padding: clamp(40px, 7vw, 96px) 0 clamp(32px, 4vw, 56px); }
-.h1 { font-size: clamp(64px, 12vw, 180px); margin: 20px 0 0; padding-bottom: 14px; border-bottom: 2px solid var(--ink); }
+.h1 { font-size: clamp(52px, 9vw, 120px); margin: 20px 0 0; }
 .lead { color: var(--text-2); font-size: clamp(14px, 1.3vw, 16px); max-width: 620px; margin: 24px 0 0; }
 .block { padding-top: clamp(56px, 7vw, 96px); }
-.h2 { font-size: clamp(48px, 7vw, 96px); margin: 0 0 20px; }
+.h2 { font-size: clamp(36px, 5vw, 64px); margin: 0 0 20px; }
 .sub { color: var(--text-2); margin: -8px 0 20px; }
 .note { color: var(--text-3); font-size: 14px; margin-top: 16px; }
 
-.tableWrap { overflow-x: auto; border-top: 2px solid var(--ink); border-bottom: 2px solid var(--ink); background: var(--bg-card); }
+.tableWrap { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--bg-card); }
 .table { width: 100%; min-width: 760px; border-collapse: collapse; font-size: 13px; }
-.table th, .table td { padding: 13px 16px; text-align: left; border-bottom: 1px solid var(--line-strong); vertical-align: top; }
+.table th, .table td { padding: 13px 16px; text-align: left; border-bottom: 1px solid var(--line); vertical-align: top; }
 .table tr:last-child th, .table tr:last-child td { border-bottom: 0; }
-.table thead th { font-family: var(--font-display); font-stretch: 62%; font-weight: 900; font-size: 22px; line-height: 1; text-transform: uppercase; vertical-align: bottom; padding-top: 20px; border-bottom: 1px solid var(--ink); }
+.table thead th { font-family: var(--font-display); font-weight: 700; font-size: 18px; letter-spacing: -0.02em; line-height: 1.1; vertical-align: bottom; padding-top: 20px; border-bottom: 1px solid var(--line-strong); }
 .thPrice { display: block; margin-top: 2px; font-family: var(--font-mono); font-weight: 400; font-size: 12px; color: var(--text-2); }
 .table tbody th { font-weight: 400; color: var(--text-2); position: sticky; left: 0; background: var(--bg-card); min-width: 200px; }
-.hl { background: color-mix(in oklab, var(--accent) 6%, transparent); }
+.hl { background: rgba(255, 92, 138, 0.07); }
 thead .hl { box-shadow: inset 0 2px 0 var(--accent); }
 .yes { color: var(--accent); font-weight: 600; }
 .no { color: var(--text-3); }
 
 .accordion { display: flex; flex-direction: column; }
-.item { border-bottom: 1px solid var(--line-strong); transition: background-color 0.3s; }
-.accordion .item:first-child { border-top: 2px solid var(--ink); }
+.item { border: 1px solid var(--line); border-radius: var(--r-md); margin-bottom: 8px; transition: background-color 0.3s; }
 .open { background: var(--bg-card); }
-.summary { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 16px 14px; border: 0; background: none; text-align: left; font-family: var(--font-display); font-stretch: 62%; font-weight: 900; font-size: 24px; line-height: 1; text-transform: uppercase; }
-.plus { width: 30px; height: 30px; display: grid; place-items: center; border-radius: 50%; background: var(--key-face); border: 1px solid var(--line-strong); box-shadow: 0 2px 0 var(--key-edge); transition: transform 0.4s var(--ease), background-color 0.3s; }
+.summary { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 18px 18px; border: 0; background: none; text-align: left; font-family: var(--font-display); font-weight: 600; font-size: 19px; letter-spacing: -0.02em; line-height: 1.1; }
+.plus { width: 30px; height: 30px; display: grid; place-items: center; border-radius: 50%; background: rgba(245, 238, 230, 0.06); border: 1px solid var(--line-strong); transition: transform 0.4s var(--ease), background-color 0.3s; }
 .open .plus { transform: rotate(45deg); background: var(--accent); color: var(--accent-ink); }
 .panel { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.5s var(--ease); }
 .open .panel { grid-template-rows: 1fr; }
 .panelInner { overflow: hidden; }
-.panelInner > div { padding: 0 14px 24px; }
+.panelInner > div { padding: 0 18px 24px; }

@@ -27,9 +27,8 @@ export default function App() {
   }, [])
 
   useEffect(() => {
-    const name = cfg?.site?.producerName || 'Beatstore'
     const page = TITLES[path] || (path.startsWith('/admin') ? 'Admin' : null)
-    document.title = page ? `${page} · ${name}` : `${name} · Prods`
+    document.title = page ? `${page} · Prods` : 'Prods · Écoute & licences'
   }, [path, cfg])
 
   const isAdmin = path.startsWith('/admin')
