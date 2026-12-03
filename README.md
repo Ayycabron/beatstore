@@ -19,11 +19,11 @@ Tout est en WAV, aucun MP3 vendu. Prix et plafonds dans `config/licenses.json` (
 | Licence | Prix | Streams | Clips | Ventes | Radio | Stems |
 |---|---|---|---|---|---|---|
 | WAV Standard | 50 € | 100 000 | 1 | 2 000 | non | non |
-| WAV Premium | 90 € | 500 000 | 3 | 10 000 | oui | non |
-| Trackout | 150 € | 1 000 000 | illimités | 50 000 | oui | oui |
-| Illimitée | 250 € | illimités | illimités | illimitées | oui | oui |
-| Exclusivité | 300 à 500 € | tout illimité + synchro + Content ID, prod retirée | | | | |
-| Synchro & contenus | dès 150 € (devis) | pub, film, YouTube, podcast, jeu (sans voix) | | | | |
+| WAV Premium | 80 € | 500 000 | 3 | 10 000 | oui | non |
+| Trackout | 120 € | 1 000 000 | illimités | 50 000 | oui | oui |
+| Illimitée | 180 € | illimités | illimités | illimitées | oui | oui |
+| Exclusivité | 250 à 400 € | tout illimité + synchro + Content ID, prod retirée | | | | |
+| Synchro & contenus | dès 120 € (devis) | pub, film, YouTube, podcast, jeu (sans voix) | | | | |
 
 Contrats vierges : `contrats/*.md` et `contrats/pdf/*.pdf` (régénérer avec `npm run contrats` après une modif des licences). Le texte complet est aussi visible publiquement sur `/licences`.
 

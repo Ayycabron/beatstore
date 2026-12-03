@@ -82,7 +82,7 @@ export default function RequestCard({ r, token, usages, beat, autoLink, onChange
           <div className={s.offers}>
             <div>
               <label className="label">Prix de l'exclu (€)</label>
-              <input className="input" type="number" min="300" max="2000" value={excl} onChange={(e) => setExcl(e.target.value)} />
+              <input className="input" type="number" min="250" max="2000" value={excl} onChange={(e) => setExcl(e.target.value)} />
             </div>
             <div>
               <label className="label">Message perso en intro (facultatif)</label>

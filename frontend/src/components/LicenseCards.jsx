@@ -25,7 +25,7 @@ export function licenseFeatures(l) {
 }
 
 function splitPrice(label) {
-  // « 300 à 500 € » → ['300–500', '€'] ; « Dès 150 € » → ['150', '€', 'dès']
+  // « 250 à 400 € » → ['250–400', '€'] ; « Dès 120 € » → ['120', '€', 'dès']
   const m = label?.match(/^(dès\s+)?([\d\s]+(?:à\s+[\d\s]+)?)\s*(€)?$/i)
   if (!m) return [label, '', '']
   return [m[2].replace(/\s*à\s*/, '–').trim(), m[3] || '', m[1] ? 'dès' : '']

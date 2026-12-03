@@ -69,7 +69,7 @@ La licence est consentie pour le **monde entier**, pour une durée de **10 ans**
 
 ## Article 5 : Prix et paiement
 
-En contrepartie des droits concédés, le Licencié verse au Producteur la somme forfaitaire de **90 €** (TVA non applicable, art. 293 B du CGI), payable en une fois par ____________________ avant toute livraison.
+En contrepartie des droits concédés, le Licencié verse au Producteur la somme forfaitaire de **80 €** (TVA non applicable, art. 293 B du CGI), payable en une fois par ____________________ avant toute livraison.
 
 Cette somme ne remplace pas la rémunération du Producteur au titre de ses droits d'auteur gérés par la SACEM (article 7), qui reste proportionnelle aux recettes d'exploitation, conformément à l'article L.131-4 du Code de la propriété intellectuelle.
 
