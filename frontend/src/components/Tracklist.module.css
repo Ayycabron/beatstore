@@ -3,7 +3,7 @@
   position: relative; flex: 1 1 260px; display: flex; align-items: center; gap: 10px; height: 40px; padding: 0 2px;
   border-bottom: 1px solid var(--line-strong); color: var(--text-3); transition: border-color 0.15s, color 0.15s;
 }
-.search:focus-within { border-color: var(--text); color: var(--text); }
+.search:focus-within { border-color: var(--accent); color: var(--text); }
 .search input { flex: 1; min-width: 0; height: 100%; border: 0; outline: none; background: transparent; color: var(--text); }
 .search input::placeholder { color: var(--text-3); }
 .chips { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; max-width: 100%; }
@@ -18,12 +18,14 @@
 .list { list-style: none; margin: 0; padding: 0; }
 .row { position: relative; padding: 10px 12px; cursor: pointer; border-bottom: 1px solid var(--line); transition: background-color 0.12s; }
 .row:hover { background: var(--bg-hover); }
+.row:hover .title { color: var(--accent-soft); }
+.current:hover .title { color: inherit; }
 /* Prod en cours : ligne inversée (fond blanc, texte noir) */
 .current, .current:hover {
   --text: #0a0a0a; --text-2: rgba(10, 10, 10, 0.7); --text-3: rgba(10, 10, 10, 0.5); --bg: #f4f4f2;
   --line-strong: rgba(10, 10, 10, 0.3);
-  --wave-base: rgba(10, 10, 10, 0.22); --wave-hover: rgba(10, 10, 10, 0.5); --wave-played: #0a0a0a;
-  background: #f4f4f2; color: #0a0a0a;
+  --wave-base: rgba(10, 10, 10, 0.22); --wave-hover: rgba(10, 10, 10, 0.5); --wave-played: var(--accent);
+  background: #f4f4f2; color: #0a0a0a; box-shadow: inset 4px 0 0 var(--accent);
 }
 
 .index { position: relative; display: flex; align-items: center; height: 20px; color: var(--text-3); }

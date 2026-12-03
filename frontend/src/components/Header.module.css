@@ -11,5 +11,5 @@
   text-decoration: none; color: var(--text-2); transition: color 0.15s;
 }
 .link:hover, .link[aria-current='page'] { color: var(--text); }
-.link[aria-current='page'] { text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 1px; }
+.link[aria-current='page'] { text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 2px; text-decoration-color: var(--accent); }
 @media (max-width: 480px) { .insta { display: none; } }

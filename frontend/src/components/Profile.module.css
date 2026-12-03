@@ -2,11 +2,12 @@
 .frame { position: relative; aspect-ratio: 4 / 5; overflow: hidden; background: #141414; }
 .photo { width: 100%; height: 100%; object-fit: cover; filter: grayscale(1) contrast(1.08); }
 .placeholder { position: absolute; inset: 0; display: grid; place-items: center; padding: 18%; }
-.placeholder svg { width: 100%; height: 40%; fill: rgba(244, 244, 242, 0.18); }
+.placeholder svg { width: 100%; height: 40%; fill: rgba(139, 61, 255, 0.35); }
 .insta {
   display: flex; align-items: baseline; gap: 14px; padding: 14px 0; border-bottom: 1px solid var(--line-strong);
   text-decoration: none; transition: padding 0.2s var(--ease);
 }
-.insta:hover { padding-left: 8px; }
+.insta:hover { padding-left: 8px; border-color: var(--accent); }
+.insta:hover .handle { color: var(--accent-soft); }
 .label { font-family: var(--font-mono); font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-3); }
 .handle { flex: 1; font-weight: 700; font-size: 17px; }

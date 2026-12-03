@@ -31,7 +31,7 @@ export default function Home({ cfg, beats, onRequest }) {
       {/* ------------------------------------------------------------ Hero */}
       <section className={`container ${styles.hero}`}>
         <Reveal as="h1" className={`display ${styles.title}`}>
-          Prods<br />originales
+          Prods<br />originales<em>.</em>
         </Reveal>
 
         <div className={styles.heroGrid}>
@@ -92,7 +92,7 @@ export default function Home({ cfg, beats, onRequest }) {
       {/* -------------------------------------------------------------- CTA */}
       <section className={`container ${styles.section}`}>
         <div className={styles.cta}>
-          <h2 className={`display ${styles.ctaTitle}`}>Une exclu ?</h2>
+          <h2 className={`display ${styles.ctaTitle}`}>Une exclu <em>?</em></h2>
           <div className={styles.ctaSide}>
             <p>Choisis la prod, coche « Intéressé par l'exclu » dans le formulaire. On en parle par e-mail. {excluLabel && <>Exclusivité : {excluLabel}, la prod est retirée du catalogue.</>}</p>
             <Link to="/#catalogue" className="btn btn-primary btn-lg">Choisir une prod →</Link>

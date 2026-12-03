@@ -12,7 +12,7 @@ export const USAGES = {
   sync: 'Pub, vidéo, film, podcast (synchro)',
 };
 
-const ACCENT = '#0A0A0A';
+const ACCENT = '#8B3DFF';
 
 function layout(inner) {
   return `<!doctype html><html><body style="margin:0;background:#f4f3f8;font-family:Arial,Helvetica,sans-serif;color:#17151f">
