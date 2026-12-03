@@ -37,6 +37,8 @@ Dépose un **MP3 d'écoute avec ton tag vocal** : c'est ce qui protège vraiment
 - **Avec Dropbox** (recommandé en ligne) : dans le dossier `DROPBOX_BEATS_DIR` (par défaut `/beatstore/prods`). Apparaît sur le site en 1 minute.
 - **Sans Dropbox** (local) : dans le dossier `beats/`.
 
+**Depuis BeatPilot** : menu ⋯ d'une prod → « 🌐 Publier sur le site ». L'app copie le MP3 dans le dossier Dropbox `beatstore/prods` (à choisir une fois dans Réglages → Site vitrine), déjà nommé selon la convention ci-dessus (BPM, tonalité, 2 genres). « Retirer du site » supprime la copie, jamais l'original.
+
 Réglages par prod dans `config/beats.json` : prix de l'exclu, `sold: true` pour la retirer après une exclu, `featured: true` pour la mettre en avant.
 
 ## Lancer en local
