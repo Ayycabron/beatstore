@@ -8,3 +8,4 @@ frontend/dist
 data/
 beats/*
 !beats/LISEZMOI.md
+beatpilot-maj-site.zip
