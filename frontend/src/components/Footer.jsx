@@ -1,6 +1,5 @@
 import { Link } from '../lib/router.jsx'
 import { instagram } from '../lib/format.js'
-import { Instagram } from './Icons.jsx'
 import styles from './Footer.module.css'
 
 export default function Footer({ site }) {
@@ -8,17 +7,14 @@ export default function Footer({ site }) {
   return (
     <footer className={`${styles.footer} no-print`}>
       <div className={`container ${styles.inner}`}>
+        <span className={styles.word}>Prods</span>
         <nav className={styles.links} aria-label="Liens de pied de page">
-          <Link to="/#catalogue">Prods</Link>
+          <Link to="/#catalogue">Catalogue</Link>
           <Link to="/licences">Licences</Link>
           <Link to="/mentions">Mentions & confidentialité</Link>
-          {site?.youtube && <a href={site.youtube} target="_blank" rel="noreferrer">YouTube</a>}
+          {insta && <a href={insta.url} target="_blank" rel="noreferrer">Instagram ↗</a>}
+          {site?.youtube && <a href={site.youtube} target="_blank" rel="noreferrer">YouTube ↗</a>}
         </nav>
-        {insta && (
-          <a className={styles.insta} href={insta.url} target="_blank" rel="noreferrer">
-            <Instagram size={16} /> {insta.handle}
-          </a>
-        )}
         <span className={styles.copy}>© {new Date().getFullYear()}</span>
       </div>
     </footer>

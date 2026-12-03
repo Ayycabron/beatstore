@@ -2,9 +2,7 @@ import { Link } from '../lib/router.jsx'
 import Tracklist from '../components/Tracklist.jsx'
 import LicenseCards from '../components/LicenseCards.jsx'
 import Profile from '../components/Profile.jsx'
-import NowPlaying from '../components/NowPlaying.jsx'
 import Reveal from '../components/Reveal.jsx'
-import { Arrow, ArrowDown } from '../components/Icons.jsx'
 import styles from './Home.module.css'
 
 export default function Home({ cfg, beats, onRequest }) {
@@ -14,15 +12,17 @@ export default function Home({ cfg, beats, onRequest }) {
   const minPrice = prices.length ? Math.min(...prices.map((l) => l.price)) : 50
   const exclu = lic?.licenses.find((l) => l.exclusive)
   const excluLabel = exclu?.priceLabel?.replace(' à ', '–')
+  const count = beats?.length ?? 0
 
   const steps = [
-    ['Écoute', 'Tout le catalogue en entier, sans compte ni inscription.'],
+    ['Écoute', 'Tout le catalogue, en entier, sans compte.'],
     ['Laisse ton e-mail', 'Tu reçois la prod par WeTransfer pour écrire dessus.'],
-    ['Choisis ta licence', `Je t'envoie les options : WAV dès ${minPrice} €, contrat à ton nom.`],
+    ['Choisis ta licence', `WAV dès ${minPrice} €, contrat à ton nom.`],
   ]
   const facts = [
     ['WAV', `dès ${minPrice} €`],
     ...(excluLabel ? [['Exclu', excluLabel]] : []),
+    ['MP3', 'jamais vendu'],
     ['Réponse', `sous ${site.replyDelay || '24 h'}`],
   ]
 
@@ -30,57 +30,60 @@ export default function Home({ cfg, beats, onRequest }) {
     <main>
       {/* ------------------------------------------------------------ Hero */}
       <section className={`container ${styles.hero}`}>
-        <div className={styles.heroText}>
-          <Reveal as="span" className="eyebrow">{beats ? `${beats.length} prod${beats.length > 1 ? 's' : ''} disponible${beats.length > 1 ? 's' : ''}` : 'Catalogue'}</Reveal>
-          <Reveal as="h1" delay={80} className={`display ${styles.title}`}>
-            Des prods prêtes pour <span className="accent-word">ta voix.</span>
+        <Reveal as="h1" className={`display ${styles.title}`}>
+          Prods<br />originales
+        </Reveal>
+
+        <div className={styles.heroGrid}>
+          <Reveal delay={100} className={styles.heroPhoto}>
+            <Profile site={site} />
           </Reveal>
-          <Reveal as="p" delay={160} className={styles.lead}>{site.tagline}</Reveal>
-          <Reveal delay={240} className={styles.ctas}>
-            <Link to="/#catalogue" className="btn btn-primary btn-lg">Écouter les prods <ArrowDown size={16} /></Link>
-            <Link to="/licences" className="btn btn-lg">Les licences</Link>
-          </Reveal>
-          <Reveal as="dl" delay={320} className={styles.facts}>
-            {facts.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}
+          <Reveal delay={180} className={styles.heroText}>
+            <span className="eyebrow">Catalogue — {String(count).padStart(2, '0')} prods</span>
+            <p className={styles.lead}>{site.tagline}</p>
+            <div className={styles.ctas}>
+              <Link to="/#catalogue" className="btn btn-primary btn-lg">Écouter ↓</Link>
+              <Link to="/licences" className="btn btn-lg">Licences</Link>
+            </div>
+            <dl className={styles.facts}>
+              {facts.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}
+            </dl>
           </Reveal>
         </div>
-
-        <Reveal delay={120} className={styles.heroSide}>
-          <Profile site={site}>
-            {beats?.length > 0 && <NowPlaying beats={beats} onRequest={onRequest} className={styles.now} />}
-          </Profile>
-        </Reveal>
-      </section>
-
-      {/* ----------------------------------------------------------- Étapes */}
-      <section className={`container ${styles.section}`}>
-        <ol className={styles.steps}>
-          {steps.map(([t, d], i) => (
-            <Reveal as="li" key={t} delay={i * 90} className={styles.step}>
-              <span className={styles.stepNum}>0{i + 1}</span>
-              <h3>{t}</h3>
-              <p>{d}</p>
-            </Reveal>
-          ))}
-        </ol>
       </section>
 
       {/* -------------------------------------------------------- Catalogue */}
       <section id="catalogue" className={`container ${styles.section}`}>
-        <Reveal className={styles.sectionHead}>
-          <h2 className={`display ${styles.h2}`}>Le <span className="accent-word">catalogue</span></h2>
-          <p className={styles.headNote}>Clique sur une waveform pour sauter dans la prod.</p>
-        </Reveal>
+        <div className={styles.sectionHead}>
+          <h2 className={`display ${styles.h2}`}>Catalogue</h2>
+          <span className={styles.count}>({String(count).padStart(2, '0')})</span>
+        </div>
         {beats ? <Tracklist beats={beats} onRequest={onRequest} /> : <div className={styles.listSkeleton} />}
+      </section>
+
+      {/* ------------------------------------------------- Comment ça marche */}
+      <section className={`container ${styles.section}`}>
+        <div className={styles.sectionHead}>
+          <h2 className={`display ${styles.h2}`}>Comment ça marche</h2>
+        </div>
+        <ol className={styles.steps}>
+          {steps.map(([t, d], i) => (
+            <li key={t} className={styles.step}>
+              <span className={styles.stepNum}>({String(i + 1).padStart(2, '0')})</span>
+              <h3>{t}</h3>
+              <p>{d}</p>
+            </li>
+          ))}
+        </ol>
       </section>
 
       {/* --------------------------------------------------------- Licences */}
       {lic && (
         <section id="licences" className={`container ${styles.section}`}>
-          <Reveal className={styles.sectionHead}>
-            <h2 className={`display ${styles.h2}`}>Les <span className="accent-word">licences</span></h2>
-            <Link to="/licences" className="btn">Comparer en détail <Arrow size={16} /></Link>
-          </Reveal>
+          <div className={styles.sectionHead}>
+            <h2 className={`display ${styles.h2}`}>Licences</h2>
+            <Link to="/licences" className={styles.headLink}>Comparer en détail →</Link>
+          </div>
           <LicenseCards licenses={lic} showPrices={site.showPricesOnSite} />
           <p className={styles.note}>{lic.note} Tu dépasses un plafond ? Tu passes à la licence du dessus en payant la différence.</p>
         </section>
@@ -88,13 +91,13 @@ export default function Home({ cfg, beats, onRequest }) {
 
       {/* -------------------------------------------------------------- CTA */}
       <section className={`container ${styles.section}`}>
-        <Reveal className={styles.cta}>
-          <h2 className="display">Une exclu <span className="accent-word">en tête ?</span></h2>
-          <div>
-            <p>Choisis la prod qui te parle et coche « Intéressé par l'exclu » dans le formulaire. On en parle directement par e-mail.</p>
-            <Link to="/#catalogue" className="btn btn-light btn-lg">Choisir une prod <Arrow size={16} /></Link>
+        <div className={styles.cta}>
+          <h2 className={`display ${styles.ctaTitle}`}>Une exclu ?</h2>
+          <div className={styles.ctaSide}>
+            <p>Choisis la prod, coche « Intéressé par l'exclu » dans le formulaire. On en parle par e-mail. {excluLabel && <>Exclusivité : {excluLabel}, la prod est retirée du catalogue.</>}</p>
+            <Link to="/#catalogue" className="btn btn-primary btn-lg">Choisir une prod →</Link>
           </div>
-        </Reveal>
+        </div>
       </section>
     </main>
   )

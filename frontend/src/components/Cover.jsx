@@ -5,15 +5,8 @@ import styles from './Cover.module.css'
 /** Cover de la prod, ou dégradé généré à partir du titre s'il n'y en a pas. */
 export default function Cover({ beat, size, radius, className = '', children }) {
   const [broken, setBroken] = useState(false)
-  // Teintes limitées aux roses / violets / corail pour rester dans la palette du site
-  const hue = 250 + (hueOf(beat.slug) % 130)
-  const style = {
-    width: size,
-    height: size,
-    borderRadius: radius,
-    '--h1': hue % 360,
-    '--h2': (hue + 60) % 360,
-  }
+  // Sans cover : nuance de gris tirée du titre, initiale en capitale
+  const style = { width: size, height: size, '--g': `${10 + (hueOf(beat.slug) % 5) * 3}%` }
   return (
     <div className={`${styles.cover} ${className}`} style={style}>
       {beat.cover && !broken ? (

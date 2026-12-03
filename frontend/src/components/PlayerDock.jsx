@@ -20,7 +20,7 @@ export default function PlayerDock({ onRequest }) {
   const progress = useProgress(beat?.slug)
 
   useEffect(() => {
-    document.documentElement.style.setProperty('--dock-space', beat ? '112px' : '0px')
+    document.documentElement.style.setProperty('--dock-space', beat ? '76px' : '0px')
   }, [beat])
 
   if (!beat) return null
@@ -29,7 +29,7 @@ export default function PlayerDock({ onRequest }) {
     <div className={`${styles.dock} no-print`} role="region" aria-label="Lecteur">
       <div className={styles.panel}>
         <div className={styles.track}>
-          <Cover beat={beat} size={46} radius={12} />
+          <Cover beat={beat} size={48} />
           <div className={styles.info}>
             <b>{beat.title}</b>
             <span>{[beat.bpm && `${beat.bpm} BPM`, beat.key, beat.tags[0]].filter(Boolean).join(' · ')}</span>

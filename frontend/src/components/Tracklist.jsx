@@ -62,7 +62,7 @@ export default function Tracklist({ beats, onRequest }) {
       </div>
 
       <div className={styles.head} aria-hidden="true">
-        <span>#</span><span /><span>Titre</span><span>Waveform</span><span>BPM</span><span>Ton.</span><span>Durée</span><span />
+        <span>N°</span><span /><span>Titre</span><span /><span>BPM</span><span>Ton.</span><span>Durée</span><span />
       </div>
       <ol className={styles.list}>
         {list.map((b) => <Row key={b.slug} beat={b} index={catalog.get(b.slug) - 1} onRequest={onRequest} />)}
@@ -91,7 +91,7 @@ const Row = memo(function Row({ beat, index, onRequest }) {
         <span className={styles.hoverIcon}>{current && playing ? <Pause size={14} /> : <Play size={14} />}</span>
       </span>
       <button className={styles.coverBtn} aria-label={current && playing ? `Mettre ${beat.title} en pause` : `Écouter ${beat.title}`} onClick={(e) => { e.stopPropagation(); player.play(beat) }}>
-        <Cover beat={beat} size={48} radius={10}>
+        <Cover beat={beat} size={52}>
           <span className={styles.coverOverlay}>{current && playing ? <Pause size={18} /> : <Play size={18} />}</span>
         </Cover>
       </button>
@@ -113,7 +113,7 @@ const Row = memo(function Row({ beat, index, onRequest }) {
       <span className={`mono ${styles.meta}`}>{duration ? fmtTime(duration) : '–'}</span>
       <span className={styles.action}>
         <button className={`btn btn-sm ${styles.get}`} onClick={(e) => { e.stopPropagation(); onRequest(beat) }}>
-          <Download size={15} /><span className={styles.getLabel}>Recevoir</span>
+          <span className={styles.getIcon}><Download size={15} /></span><span className={styles.getLabel}>Recevoir</span>
         </button>
       </span>
     </li>

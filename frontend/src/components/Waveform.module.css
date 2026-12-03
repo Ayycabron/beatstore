@@ -1,13 +1,8 @@
 .wave { position: relative; width: 100%; min-width: 0; }
 .svg { width: 100%; height: 100%; overflow: visible; }
-.base { fill: var(--wave-base, rgba(245, 238, 230, 0.2)); transition: fill 0.3s; }
-.active .base { fill: var(--wave-base-active, var(--wave-base, rgba(245, 238, 230, 0.28))); }
-.hover { fill: var(--wave-hover, rgba(245, 238, 230, 0.45)); }
-.played { fill: var(--wave-played, var(--accent)); }
+.base { fill: var(--wave-base); transition: fill 0.2s; }
+.active .base { fill: var(--wave-base-active, var(--wave-base)); }
+.hover { fill: var(--wave-hover); }
+.played { fill: var(--wave-played); }
 .interactive { cursor: pointer; touch-action: none; }
-.skeleton {
-  position: absolute; inset: 40% 0; border-radius: 4px;
-  background: linear-gradient(90deg, rgba(245, 238, 230, 0.04), rgba(245, 238, 230, 0.12), rgba(245, 238, 230, 0.04));
-  background-size: 200% 100%; animation: shimmer 1.6s infinite linear;
-}
-@keyframes shimmer { to { background-position: -200% 0; } }
+.skeleton { position: absolute; inset: 48% 0; height: 1px; background: var(--line-strong); }
