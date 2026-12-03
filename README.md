@@ -37,7 +37,9 @@ Dépose un **MP3 d'écoute avec ton tag vocal** : c'est ce qui protège vraiment
 - **Avec Dropbox** (recommandé en ligne) : dans le dossier `DROPBOX_BEATS_DIR` (par défaut `/beatstore/prods`). Apparaît sur le site en 1 minute.
 - **Sans Dropbox** (local) : dans le dossier `beats/`.
 
-**Depuis BeatPilot** : menu ⋯ d'une prod → « 🌐 Publier sur le site ». L'app copie le MP3 dans le dossier Dropbox `beatstore/prods` (à choisir une fois dans Réglages → Site vitrine), déjà nommé selon la convention ci-dessus (BPM, tonalité, 2 genres). « Retirer du site » supprime la copie, jamais l'original.
+**Depuis BeatPilot** (recommandé) : menu ⋯ d'une prod → « 🌐 Publier sur le site ». BeatPilot envoie une version d'écoute MP3 128 kbps (ffmpeg si installé), déjà nommée selon la convention ci-dessus, directement dans le stockage **Vercel Blob** du site. À régler une fois dans Réglages → Site vitrine : adresse du site + mot de passe admin. « Retirer du site » supprime la copie en ligne, jamais l'original.
+
+**Stockage Vercel Blob** : Vercel → projet → Storage → Create → Blob (accès **Private**) → connecter au projet, puis redéployer. Le site l'utilise alors automatiquement pour les prods (`prods/`) et les demandes (`data/db.json`), à la place de Dropbox et du dossier `demo/`. Le plan gratuit a un quota (environ 1 Go) : les MP3 128 kbps (~3 Mo) en laissent passer plusieurs centaines.
 
 Réglages par prod dans `config/beats.json` : prix de l'exclu, `sold: true` pour la retirer après une exclu, `featured: true` pour la mettre en avant.
 

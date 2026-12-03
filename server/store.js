@@ -1,9 +1,10 @@
 // Mini base de données JSON : { requests: [], links: {} }
-// Stockée dans Dropbox si configuré (persistant même sur un hébergeur gratuit), sinon dans data/db.json.
+// Stockée dans Vercel Blob ou Dropbox si configuré (persistant même sur un hébergeur gratuit), sinon dans data/db.json.
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import path from 'node:path';
 import { config, storageBackend } from './config.js';
 import { dropbox } from './dropbox.js';
+import { readBlobBytes, writeBlob, DATA_PATH } from './blob.js';
 
 let db = null;
 let queue = Promise.resolve();
@@ -11,7 +12,12 @@ let queue = Promise.resolve();
 async function load() {
   if (db) return db;
   try {
-    if (storageBackend === 'dropbox') {
+    if (storageBackend === 'blob') {
+      // fresh : on relit toujours la dernière version (pas celle du cache CDN)
+      const bytes = await readBlobBytes(DATA_PATH, { fresh: true });
+      if (!bytes) throw Object.assign(new Error('absent'), { code: 'ENOENT' });
+      db = JSON.parse(new TextDecoder().decode(bytes));
+    } else if (storageBackend === 'dropbox') {
       const res = await dropbox.filesDownload({ path: config.dropbox.dataPath });
       const buf = res.result.fileBinary;
       db = JSON.parse(Buffer.isBuffer(buf) ? buf.toString('utf8') : new TextDecoder().decode(buf));
@@ -30,7 +36,9 @@ async function load() {
 
 async function persist() {
   const body = JSON.stringify(db, null, 2);
-  if (storageBackend === 'dropbox') {
+  if (storageBackend === 'blob') {
+    await writeBlob(DATA_PATH, body, 'application/json');
+  } else if (storageBackend === 'dropbox') {
     await dropbox.filesUpload({ path: config.dropbox.dataPath, contents: body, mode: { '.tag': 'overwrite' }, mute: true });
   } else {
     await mkdir(path.dirname(config.localDataPath), { recursive: true });
@@ -38,13 +46,19 @@ async function persist() {
   }
 }
 
+// Sur un hébergeur serverless, plusieurs copies du site tournent en parallèle :
+// avec un stockage distant on relit la base avant chaque lecture admin et chaque écriture.
+const remote = storageBackend !== 'local';
+
 export async function read() {
+  if (remote) await queue.then(() => (db = null));
   return load();
 }
 
 // Les écritures passent dans une file pour ne jamais se chevaucher.
 export function update(mutator) {
   const run = queue.then(async () => {
+    if (remote) db = null;
     await load();
     const result = await mutator(db);
     await persist();

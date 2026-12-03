@@ -47,5 +47,8 @@ export const config = {
 };
 
 export const hasDropbox = !!(config.dropbox.refreshToken || config.dropbox.accessToken);
-export const beatsSource = env.BEATS_SOURCE || (hasDropbox ? 'dropbox' : 'local');
-export const storageBackend = env.STORAGE || (hasDropbox ? 'dropbox' : 'local');
+// Vercel Blob : connecté au projet depuis Vercel → Storage (prioritaire sur Dropbox)
+export const hasBlob = !!(env.BLOB_READ_WRITE_TOKEN || env.BLOB_STORE_ID);
+const auto = hasBlob ? 'blob' : hasDropbox ? 'dropbox' : 'local';
+export const beatsSource = env.BEATS_SOURCE || auto;
+export const storageBackend = env.STORAGE || auto;

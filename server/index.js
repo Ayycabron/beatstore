@@ -6,6 +6,7 @@ import { config, site, licenses, ROOT, beatsSource, storageBackend } from './con
 import { getBeats, findBeat, publicBeat, pipeFile, invalidateBeats } from './beats.js';
 import * as store from './store.js';
 import { getPeaks, cachedPeaks } from './peaks.js';
+import { presignedUpload, deleteBlob, BEATS_PREFIX } from './blob.js';
 import { sendMail, mailReady } from './mailer.js';
 import { producerNotification, clientAck, clientLink, clientOffers, USAGES } from './emails.js';
 
@@ -149,6 +150,45 @@ admin.get('/requests', wrap(async (req, res) => {
 admin.get('/beats', wrap(async (req, res) => {
   const beats = await getBeats({ includeSold: true });
   res.json(beats.map((b) => ({ ...publicBeat(b), sold: b.sold })));
+}));
+
+// ---- Publication depuis BeatPilot (stockage Vercel Blob) ----
+// Nom de fichier simple : pas de dossier, MP3 ou image de cover.
+const FILE_TYPES = { mp3: 'audio/mpeg', jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp' };
+function beatFile(name) {
+  const fileName = String(name || '').trim();
+  const type = FILE_TYPES[fileName.split('.').pop().toLowerCase()];
+  if (!type || !fileName || fileName.length > 200 || /[\\/#?\u0000-\u001f]/.test(fileName) || fileName.startsWith('.')) {
+    const err = new Error('Nom de fichier refusé (MP3 ou image, sans dossier).');
+    err.status = 400;
+    throw err;
+  }
+  return { pathname: BEATS_PREFIX + fileName, type };
+}
+function requireBlob(res) {
+  if (beatsSource === 'blob') return true;
+  res.status(409).json({ error: 'Le stockage Vercel Blob n\'est pas connecté au site (Vercel → Storage).' });
+  return false;
+}
+
+// 1. BeatPilot demande une URL d'envoi direct, 2. envoie le fichier, 3. appelle /beats/refresh.
+admin.post('/beats/upload-url', wrap(async (req, res) => {
+  if (!requireBlob(res)) return;
+  const { pathname, type } = beatFile(req.body.fileName);
+  res.json({ pathname, ...(await presignedUpload(pathname, type)) });
+}));
+
+admin.post('/beats/refresh', (req, res) => {
+  invalidateBeats();
+  res.json({ ok: true });
+});
+
+admin.delete('/beats/file', wrap(async (req, res) => {
+  if (!requireBlob(res)) return;
+  const { pathname } = beatFile(req.query.name);
+  await deleteBlob(pathname);
+  invalidateBeats();
+  res.json({ ok: true });
 }));
 
 async function withRequest(id) {

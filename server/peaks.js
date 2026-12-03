@@ -3,12 +3,18 @@ import { readFile } from 'node:fs/promises';
 import { MPEGDecoder } from 'mpg123-decoder';
 import { beatsSource } from './config.js';
 import { dropbox } from './dropbox.js';
+import { readBlobBytes } from './blob.js';
 
 const BARS = 160;
 const cache = new Map(); // slug -> { version, peaks, duration }
 let queue = Promise.resolve();
 
 async function readBytes(ref) {
+  if (beatsSource === 'blob') {
+    const bytes = await readBlobBytes(ref);
+    if (!bytes) throw new Error('Fichier introuvable dans le stockage.');
+    return bytes;
+  }
   if (beatsSource === 'dropbox') {
     const res = await dropbox.filesDownload({ path: ref });
     return new Uint8Array(res.result.fileBinary);

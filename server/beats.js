@@ -3,6 +3,7 @@ import path from 'node:path';
 import { Readable } from 'node:stream';
 import { config, beatsSource, beatOverrides, licenses } from './config.js';
 import { dropbox, temporaryLink } from './dropbox.js';
+import { listBeatFiles, readBlob } from './blob.js';
 
 const AUDIO = /\.(mp3|m4a|ogg)$/i;
 const IMAGE = /\.(jpe?g|png|webp)$/i;
@@ -39,6 +40,7 @@ export function parseBeatFilename(filename) {
 }
 
 async function listEntries() {
+  if (beatsSource === 'blob') return listBeatFiles();
   if (beatsSource === 'dropbox') {
     let res = await dropbox.filesListFolder({ path: config.dropbox.beatsDir });
     let entries = res.result.entries;
@@ -62,7 +64,8 @@ async function listEntries() {
 
 let cache = null;
 let cacheAt = 0;
-const TTL = 60 * 1000;
+// Blob : chaque listing compte dans le quota gratuit → cache plus long (BeatPilot le vide après une publication)
+const TTL = (beatsSource === 'blob' ? 3 : 1) * 60 * 1000;
 
 export function invalidateBeats() {
   cache = null;
@@ -135,6 +138,20 @@ export async function pipeFile(ref, req, res, { cacheControl }) {
   res.setHeader('Cache-Control', cacheControl);
   res.setHeader('Content-Disposition', 'inline');
   res.setHeader('X-Content-Type-Options', 'nosniff');
+  if (beatsSource === 'blob') {
+    const r = await readBlob(ref, { range: req.headers.range });
+    if (!r) return res.status(404).end();
+    const range = r.headers.get('content-range');
+    res.status(range ? 206 : 200);
+    res.setHeader('Content-Type', mimeOf(ref));
+    res.setHeader('Accept-Ranges', 'bytes');
+    for (const h of ['content-length', 'content-range']) {
+      const val = r.headers.get(h);
+      if (val) res.setHeader(h, val);
+    }
+    Readable.fromWeb(r.stream).pipe(res);
+    return;
+  }
   if (beatsSource !== 'dropbox') {
     return res.sendFile(ref, { headers: { 'Content-Type': mimeOf(ref) }, cacheControl: false });
   }
