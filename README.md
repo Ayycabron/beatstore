@@ -58,6 +58,8 @@ Sans SMTP, les e-mails s'affichent dans le terminal au lieu de partir.
 3. **Render** : render.com → New → Blueprint → choisis ce repo (le fichier `render.yaml` est prêt). Remplis les variables, dont `SITE_URL` (l'adresse du site) et `ADMIN_PASSWORD`.
 4. Domaine perso : Render → Settings → Custom Domain.
 
+**Ou Vercel** (déjà configuré : `vercel.json` + `api/index.js`) : importe le repo sur vercel.com, puis mets les mêmes variables dans Settings → Environment Variables. Sans Dropbox, le site affiche les prods de démo du dossier `demo/` (variable `LOCAL_BEATS_DIR=demo`) et les demandes ne sont gardées que temporairement : configure Dropbox avant d'ouvrir au public.
+
 Le plan gratuit de Render met le site en veille après 15 min sans visite (premier chargement ~30 s). Pour l'éviter : plan Starter (~7 $/mois).
 
 ## À personnaliser

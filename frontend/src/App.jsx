@@ -41,7 +41,6 @@ export default function App() {
 
   return (
     <>
-      <div className="ambient" aria-hidden="true" />
       <Header site={cfg?.site} />
       {error && <div className="container"><p role="alert" style={{ color: 'var(--danger)' }}>Le serveur ne répond pas ({error}).</p></div>}
       <Suspense fallback={<main style={{ minHeight: '70vh' }} />}>{page}</Suspense>

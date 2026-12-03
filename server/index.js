@@ -234,6 +234,11 @@ app.use((err, req, res, next) => {
   res.status(err.status || 500).json({ error: err.status ? err.message : 'Erreur serveur.' });
 });
 
-app.listen(config.port, () => {
-  console.log(`Beatstore sur ${config.siteUrl}  (prods : ${beatsSource}, données : ${storageBackend}, mail : ${mailReady ? 'SMTP' : 'console'})`);
-});
+export default app;
+
+// Sur Vercel, l'app est appelée par la fonction api/index.js : pas de serveur à lancer.
+if (!process.env.VERCEL) {
+  app.listen(config.port, () => {
+    console.log(`Beatstore sur ${config.siteUrl}  (prods : ${beatsSource}, données : ${storageBackend}, mail : ${mailReady ? 'SMTP' : 'console'})`);
+  });
+}

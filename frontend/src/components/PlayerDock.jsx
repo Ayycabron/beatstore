@@ -1,7 +1,6 @@
 import { useEffect } from 'react'
 import { player, usePlayer, useProgress } from '../player/store.js'
 import { fmtTime } from '../lib/format.js'
-import Cover from './Cover.jsx'
 import Waveform from './Waveform.jsx'
 import { Play, Pause, Next, Prev, Volume, Download } from './Icons.jsx'
 import styles from './PlayerDock.module.css'
@@ -28,20 +27,19 @@ export default function PlayerDock({ onRequest }) {
   return (
     <div className={`${styles.dock} no-print`} role="region" aria-label="Lecteur">
       <div className={styles.panel}>
-        <div className={styles.track}>
-          <Cover beat={beat} size={48} radius={10} className={styles.cover} />
+        <div className={`lcd ${styles.track}`}>
           <div className={styles.info}>
             <b>{beat.title}</b>
-            <span className="mono">{[beat.bpm && `${beat.bpm} BPM`, beat.key, ...beat.tags].filter(Boolean).join(' · ')}</span>
+            <span>{[beat.bpm && `${beat.bpm} BPM`, beat.key].filter(Boolean).join(' · ')}{playing ? ' ▶' : ' ❚❚'}</span>
           </div>
         </div>
 
         <div className={styles.controls}>
-          <button className={styles.icon} onClick={() => player.prev()} aria-label="Précédente"><Prev size={16} /></button>
-          <button className={`${styles.play} ${loading ? styles.loading : ''}`} onClick={() => player.toggle()} aria-label={playing ? 'Pause' : 'Lecture'}>
+          <button className={`btn btn-dark ${styles.icon}`} onClick={() => player.prev()} aria-label="Précédente"><Prev size={16} /></button>
+          <button className={`btn btn-primary ${styles.play} ${loading ? styles.loading : ''}`} onClick={() => player.toggle()} aria-label={playing ? 'Pause' : 'Lecture'}>
             {playing ? <Pause size={18} /> : <Play size={18} />}
           </button>
-          <button className={styles.icon} onClick={() => player.next()} aria-label="Suivante"><Next size={16} /></button>
+          <button className={`btn btn-dark ${styles.icon}`} onClick={() => player.next()} aria-label="Suivante"><Next size={16} /></button>
         </div>
 
         <div className={styles.timeline}>
@@ -52,12 +50,12 @@ export default function PlayerDock({ onRequest }) {
 
         <div className={styles.end}>
           <div className={styles.volume}>
-            <button className={styles.icon} onClick={() => player.setVolume(volume > 0 ? 0 : 0.9)} aria-label={volume > 0 ? 'Couper le son' : 'Remettre le son'}>
+            <button className={styles.vbtn} onClick={() => player.setVolume(volume > 0 ? 0 : 0.9)} aria-label={volume > 0 ? 'Couper le son' : 'Remettre le son'}>
               <Volume size={16} muted={volume === 0} />
             </button>
             <input type="range" min="0" max="1" step="0.01" value={volume} onChange={(e) => player.setVolume(Number(e.target.value))} aria-label="Volume" style={{ '--v': `${volume * 100}%` }} />
           </div>
-          <button className="btn btn-sm" onClick={() => onRequest(beat)}>
+          <button className="btn btn-sm btn-primary" onClick={() => onRequest(beat)}>
             <Download size={15} /> <span className={styles.ctaLabel}>Recevoir</span>
           </button>
         </div>

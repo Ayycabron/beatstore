@@ -22,7 +22,7 @@ const env = process.env;
 
 export const config = {
   port: Number(env.PORT) || 3000,
-  siteUrl: (env.SITE_URL || `http://localhost:${Number(env.PORT) || 3000}`).replace(/\/$/, ''),
+  siteUrl: (env.SITE_URL || (env.VERCEL_PROJECT_PRODUCTION_URL && `https://${env.VERCEL_PROJECT_PRODUCTION_URL}`) || `http://localhost:${Number(env.PORT) || 3000}`).replace(/\/$/, ''),
   adminPassword: env.ADMIN_PASSWORD || '',
   producerEmail: env.PRODUCER_EMAIL || '',
   paymentInfo: env.PAYMENT_INFO || '',
@@ -35,7 +35,8 @@ export const config = {
     dataPath: env.DROPBOX_DATA_PATH || '/beatstore/data/db.json',
   },
   localBeatsDir: path.resolve(ROOT, env.LOCAL_BEATS_DIR || 'beats'),
-  localDataPath: path.resolve(ROOT, env.LOCAL_DATA_PATH || 'data/db.json'),
+  // Sur Vercel le disque est en lecture seule, sauf /tmp (effacé à chaque redémarrage : prends Dropbox pour garder les demandes)
+  localDataPath: path.resolve(ROOT, env.LOCAL_DATA_PATH || (env.VERCEL ? '/tmp/beatstore/db.json' : 'data/db.json')),
   smtp: {
     host: env.SMTP_HOST || '',
     port: Number(env.SMTP_PORT) || 465,

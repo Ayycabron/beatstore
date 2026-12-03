@@ -34,6 +34,9 @@ export default function Tracklist({ beats, onRequest }) {
       .sort(SORTS[sort][1])
   }, [beats, query, tag, sort])
 
+  // Numéro de catalogue fixe (TH-001…), quel que soit le tri
+  const catalog = useMemo(() => new Map(beats.map((b, i) => [b.slug, i + 1])), [beats])
+
   // « Suivant » dans le lecteur suit l'ordre affiché
   useEffect(() => player.setQueue(list), [list])
 
@@ -59,10 +62,10 @@ export default function Tracklist({ beats, onRequest }) {
       </div>
 
       <div className={styles.head} aria-hidden="true">
-        <span>#</span><span /><span>Titre</span><span /><span>BPM</span><span>Ton.</span><span>Durée</span><span />
+        <span>Réf.</span><span /><span>Titre</span><span>Waveform</span><span>BPM</span><span>Ton.</span><span>Durée</span><span />
       </div>
       <ol className={styles.list}>
-        {list.map((b, i) => <Row key={b.slug} beat={b} index={i} onRequest={onRequest} />)}
+        {list.map((b) => <Row key={b.slug} beat={b} index={catalog.get(b.slug) - 1} onRequest={onRequest} />)}
       </ol>
       {!list.length && (
         <div className={styles.empty}>
@@ -84,11 +87,11 @@ const Row = memo(function Row({ beat, index, onRequest }) {
   return (
     <li className={`${styles.row} ${current ? styles.current : ''}`} onClick={() => player.play(beat)}>
       <span className={styles.index}>
-        {current && playing ? <Equalizer /> : <span className={styles.num}>{String(index + 1).padStart(2, '0')}</span>}
+        {current && playing ? <Equalizer /> : <span className={styles.num}>TH-{String(index + 1).padStart(3, '0')}</span>}
         <span className={styles.hoverIcon}>{current && playing ? <Pause size={14} /> : <Play size={14} />}</span>
       </span>
       <button className={styles.coverBtn} aria-label={current && playing ? `Mettre ${beat.title} en pause` : `Écouter ${beat.title}`} onClick={(e) => { e.stopPropagation(); player.play(beat) }}>
-        <Cover beat={beat} size={52} radius={10}>
+        <Cover beat={beat} size={48} radius={4}>
           <span className={styles.coverOverlay}>{current && playing ? <Pause size={18} /> : <Play size={18} />}</span>
         </Cover>
       </button>
