@@ -80,7 +80,7 @@ export default function Admin({ cfg }) {
       {error && <div className={`${s.alert} ${s.alertError}`}>{error}</div>}
 
       <div className={`${s.tabs} no-print`} role="tablist">
-        {[['requests', `Demandes`, counts.new], ['sales', 'Ventes', orders.filter((o) => o.status === 'paid').length], ['contract', 'Contrat', null], ['links', 'Liens auto', Object.keys(data.links).length]].map(([k, label, n]) => (
+        {[['requests', `Demandes`, counts.new], ['sales', 'Ventes', new Set(orders.filter((o) => o.status === 'paid').map((o) => o.sessionId)).size], ['contract', 'Contrat', null], ['links', 'Liens auto', Object.keys(data.links).length]].map(([k, label, n]) => (
           <button key={k} role="tab" aria-selected={tab === k} className={s.tab} onClick={() => setTab(k)}>
             {label}{n ? <span className={s.badge}>{n}</span> : null}
           </button>

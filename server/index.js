@@ -9,7 +9,7 @@ import { getPeaks, cachedPeaks } from './peaks.js';
 import { presignedUpload, deleteBlob, BEATS_PREFIX } from './blob.js';
 import { sendMail, mailReady } from './mailer.js';
 import { producerNotification, clientAck, clientLink, clientOffers, clientDelivery, loginLink, esc, USAGES } from './emails.js';
-import { createCheckout, fulfill, handleWebhook, publicOrder, paymentsEnabled, buyable, priceFor } from './payments.js';
+import { createCheckout, fulfill, handleWebhook, publicOrder, paymentsEnabled, buyable, priceFor, priceCart, MAX_ITEMS } from './payments.js';
 import { authReady, loginToken, sessionToken, emailFromLogin, requireUser } from './accounts.js';
 
 const app = express();
@@ -156,16 +156,33 @@ app.post('/api/checkout', wrap(async (req, res) => {
   if (email && !EMAIL_RE.test(email)) return res.status(400).json({ error: 'Adresse e-mail invalide.' });
   if (!b.acceptContract || !b.waiveWithdrawal) return res.status(400).json({ error: 'Coche les deux cases pour continuer.' });
   if (rateLimited(req.ip, 'checkout', 20)) return res.status(429).json({ error: 'Trop de tentatives, réessaie dans une heure.' });
-  res.json(await createCheckout({ beatSlug: clean(b.beat, 120), licenseId: clean(b.license, 40), name, artist, email }, originOf(req)));
+  const items = Array.isArray(b.items) ? b.items : [{ beat: b.beat, license: b.license }];
+  res.json(await createCheckout({ items, name, artist, email }, originOf(req)));
+}));
+
+// Aperçu du panier : prix à jour, offre appliquée, prods plus disponibles signalées.
+app.post('/api/cart', wrap(async (req, res) => {
+  const out = [];
+  for (const it of (Array.isArray(req.body?.items) ? req.body.items : []).slice(0, MAX_ITEMS)) {
+    const beat = await findBeat(clean(it?.beat, 120));
+    out.push({ beat: clean(it?.beat, 120), available: !!beat && !beat.sold });
+  }
+  const ok = (req.body?.items || []).filter((it, i) => out[i]?.available);
+  const cart = ok.length ? await priceCart(ok) : { items: [], subtotal: 0, discount: 0, total: 0 };
+  res.json({
+    unavailable: out.filter((o) => !o.available).map((o) => o.beat),
+    items: cart.items.map((it) => ({ beat: it.beat.slug, license: it.license.id, price: it.price, pay: it.pay, free: it.free })),
+    subtotal: cart.subtotal, discount: cart.discount, total: cart.total,
+  });
 }));
 
 // Page /merci : confirme la commande même si le webhook n'est pas encore arrivé.
 app.get('/api/checkout/session', wrap(async (req, res) => {
   const id = clean(req.query.id, 200);
   if (!/^cs_[A-Za-z0-9_]+$/.test(id)) return res.status(400).json({ error: 'Session invalide.' });
-  const order = await fulfill(id);
-  if (!order) return res.json({ pending: true });
-  res.json({ order: { id: order.id, key: order.key, beatTitle: order.beatTitle, licenseName: order.licenseName, amount: order.amount, email: order.buyer.email } });
+  const orders = await fulfill(id);
+  if (!orders) return res.json({ pending: true });
+  res.json({ orders: orders.map((o) => ({ id: o.id, key: o.key, beat: o.beat, beatTitle: o.beatTitle, licenseName: o.licenseName, amount: o.amount, free: o.free, email: o.buyer.email })) });
 }));
 
 async function orderByKey(id, key) {
@@ -355,16 +372,22 @@ async function withOrder(id) {
   return o;
 }
 
+// Une commande = toutes les licences d'un même paiement : un seul lien pour tout le panier.
+const groupOf = (db, o) => db.orders.filter((x) => x.sessionId === o.sessionId).reverse();
+
 admin.post('/orders/:id/deliver', wrap(async (req, res) => {
   const o = await withOrder(req.params.id);
   const url = clean(req.body.url, 500);
   if (!/^https?:\/\//i.test(url)) return res.status(400).json({ error: 'Colle un lien qui commence par https://' });
   if (!o.buyer.email) return res.status(400).json({ error: 'Pas d\'e-mail client sur cette commande.' });
-  await sendMail({ to: o.buyer.email, ...clientDelivery(o, url) });
+  const group = groupOf(await store.read(), o).filter((x) => x.status !== 'refunded');
+  await sendMail({ to: o.buyer.email, ...clientDelivery(group, url) });
+  const ids = new Set(group.map((x) => x.id));
   await store.update((d) => {
-    const x = d.orders.find((y) => y.id === o.id);
-    x.status = 'delivered';
-    x.history.push({ at: new Date().toISOString(), action: 'delivered', url });
+    for (const x of d.orders.filter((y) => ids.has(y.id))) {
+      x.status = 'delivered';
+      x.history.push({ at: new Date().toISOString(), action: 'delivered', url });
+    }
   });
   res.json({ ok: true });
 }));

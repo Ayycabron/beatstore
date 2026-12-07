@@ -139,54 +139,57 @@ ${list
 const euros = (n) => `${Number(n).toLocaleString('fr-FR', { minimumFractionDigits: 0, maximumFractionDigits: 2 })} €`;
 const orderUrl = (o) => `${config.siteUrl}/commande/${o.id}?k=${o.key}`;
 
-export function producerSale(o) {
-  const rows = [
-    ['Prod', o.beatTitle],
-    ['Licence', o.licenseName],
-    ['Montant', euros(o.amount)],
-    ['Nom', o.buyer.name],
-    ['Nom d\'artiste', o.buyer.artist],
-    ['E-mail', o.buyer.email],
-    ['Adresse', o.buyer.address],
-  ].filter(([, v]) => v);
+const itemsTable = (orders) => `<table cellpadding="6" style="border-collapse:collapse;font-size:14px;width:100%">${orders
+  .map((o) => `<tr><td style="border-bottom:1px solid #eee"><b>« ${esc(o.beatTitle)} »</b><br><span style="color:#77738a">Licence ${esc(o.licenseName)}</span></td><td style="border-bottom:1px solid #eee;text-align:right;white-space:nowrap">${o.free ? '<b style="color:#8B3DFF">Offerte</b>' : euros(o.amount)}</td><td style="border-bottom:1px solid #eee;text-align:right"><a href="${esc(orderUrl(o))}" style="color:#17151f">Contrat</a></td></tr>`)
+  .join('')}</table>`;
+const itemsText = (orders) => orders.map((o) => `- « ${o.beatTitle} », licence ${o.licenseName} : ${o.free ? 'offerte' : euros(o.amount)}\n  contrat : ${orderUrl(o)}`).join('\n');
+const totalOf = (orders) => orders.reduce((t, o) => t + o.amount, 0);
+const titles = (orders) => (orders.length === 1 ? `« ${orders[0].beatTitle} »` : `${orders.length} prods`);
+
+export function producerSale(orders) {
+  const b = orders[0].buyer;
+  const rows = [['Nom', b.name], ['Nom d\'artiste', b.artist], ['E-mail', b.email], ['Adresse', b.address]].filter(([, v]) => v);
   const html = layout(`
-<p style="margin-top:0;font-size:18px"><b>💸 Vente : « ${esc(o.beatTitle)} » · ${esc(o.licenseName)}</b></p>
-<table cellpadding="6" style="border-collapse:collapse;font-size:14px">${rows
+<p style="margin-top:0;font-size:18px"><b>💸 Vente : ${esc(titles(orders))} · ${euros(totalOf(orders))}</b></p>
+${itemsTable(orders)}
+<table cellpadding="6" style="border-collapse:collapse;font-size:14px;margin-top:12px">${rows
     .map(([k, v]) => `<tr><td style="color:#77738a;vertical-align:top">${esc(k)}</td><td><b>${esc(v)}</b></td></tr>`)
     .join('')}</table>
-${o.licenseId === 'exclusive' ? '<p><b>Exclu :</b> la prod est retirée du catalogue automatiquement.</p>' : ''}
-<p>👉 Envoie les fichiers (WeTransfer) depuis l'admin, onglet Ventes : le client reçoit le lien par e-mail.</p>
-<p>${button(`${config.siteUrl}/admin`, 'Ouvrir l\'admin')}</p>
-<p style="font-size:13px;color:#77738a">Commande ${esc(o.id)} · contrat : ${esc(orderUrl(o))}</p>`);
-  const text = `Vente : « ${o.beatTitle} » · ${o.licenseName}\n\n${rows.map(([k, v]) => `${k} : ${v}`).join('\n')}\n\nEnvoie les fichiers depuis ${config.siteUrl}/admin (onglet Ventes).`;
-  return { subject: `💸 Vente ${euros(o.amount)} : ${o.beatTitle} · ${o.licenseName}`, html, text, replyTo: o.buyer.email || undefined };
+${orders.some((o) => o.licenseId === 'exclusive') ? '<p><b>Exclu :</b> la prod est retirée du catalogue automatiquement.</p>' : ''}
+<p>👉 Envoie les fichiers (un seul WeTransfer pour toute la commande) depuis l'admin, onglet Ventes : le client reçoit le lien par e-mail.</p>
+<p>${button(`${config.siteUrl}/admin`, 'Ouvrir l\'admin')}</p>`);
+  const text = `Vente : ${titles(orders)} · ${euros(totalOf(orders))}\n\n${itemsText(orders)}\n\n${rows.map(([k, v]) => `${k} : ${v}`).join('\n')}\n\nEnvoie les fichiers depuis ${config.siteUrl}/admin (onglet Ventes).`;
+  return { subject: `💸 Vente ${euros(totalOf(orders))} : ${orders.map((o) => o.beatTitle).join(', ')}`.slice(0, 180), html, text, replyTo: b.email || undefined };
 }
 
-export function clientReceipt(o) {
-  const hi = firstName(o.buyer) ? `Salut ${esc(firstName(o.buyer))},` : 'Salut,';
+export function clientReceipt(orders) {
+  const b = orders[0].buyer;
+  const hi = firstName(b) ? `Salut ${esc(firstName(b))},` : 'Salut,';
+  const many = orders.length > 1;
   const html = layout(`
 <p style="margin-top:0">${hi}</p>
-<p>Merci pour ton achat : <b>« ${esc(o.beatTitle)} »</b>, licence <b>${esc(o.licenseName)}</b> (${euros(o.amount)}).</p>
-<p>Ton contrat de licence est à ton nom. Garde ce lien, il te sert de preuve :</p>
-<p>${button(orderUrl(o), 'Voir mon contrat')}</p>
+<p>Merci pour ton achat (${euros(totalOf(orders))}). ${many ? 'Tes contrats sont' : 'Ton contrat est'} à ton nom, garde ${many ? 'ces liens, ils te servent' : 'ce lien, il te sert'} de preuve :</p>
+${itemsTable(orders)}
+${many ? '' : `<p>${button(orderUrl(orders[0]), 'Voir mon contrat')}</p>`}
 <p>Je t'envoie les fichiers par WeTransfer, sur cette adresse, sous ${esc(site.replyDelay)} maximum. Pense à vérifier tes spams.</p>
-<p style="font-size:13px;color:#77738a">Commande ${esc(o.id)}. Tu peux répondre à cet e-mail pour toute question.</p>
+<p style="font-size:13px;color:#77738a">Tu peux répondre à cet e-mail pour toute question.</p>
 <p>${esc(site.producerName)}</p>`);
-  const text = `Merci pour ton achat : « ${o.beatTitle} », licence ${o.licenseName} (${euros(o.amount)}).\n\nTon contrat : ${orderUrl(o)}\n\nJe t'envoie les fichiers par WeTransfer sous ${site.replyDelay} maximum.\n\n${site.producerName}`;
-  return { subject: `✅ Achat confirmé : « ${o.beatTitle} » · ${o.licenseName}`, html, text, replyTo: config.producerEmail || undefined };
+  const text = `Merci pour ton achat (${euros(totalOf(orders))}).\n\n${itemsText(orders)}\n\nJe t'envoie les fichiers par WeTransfer sous ${site.replyDelay} maximum.\n\n${site.producerName}`;
+  return { subject: `✅ Achat confirmé : ${titles(orders)}`, html, text, replyTo: config.producerEmail || undefined };
 }
 
-export function clientDelivery(o, url) {
-  const hi = firstName(o.buyer) ? `Salut ${esc(firstName(o.buyer))},` : 'Salut,';
+export function clientDelivery(orders, url) {
+  const b = orders[0].buyer;
+  const hi = firstName(b) ? `Salut ${esc(firstName(b))},` : 'Salut,';
   const html = layout(`
 <p style="margin-top:0">${hi}</p>
-<p>Voici tes fichiers pour <b>« ${esc(o.beatTitle)} »</b> (licence ${esc(o.licenseName)}) :</p>
+<p>Voici tes fichiers pour ${esc(titles(orders))} :</p>
 <p>${button(url, 'Télécharger les fichiers')}</p>
 <p style="font-size:13px;color:#77738a">Le lien expire au bout de quelques jours : télécharge tout dès maintenant.<br>${esc(url)}</p>
-<p>Ton contrat : <a href="${esc(orderUrl(o))}">${esc(orderUrl(o))}</a></p>
+${itemsTable(orders)}
 <p>Bonne sortie 🔥<br>${esc(site.producerName)}</p>`);
-  const text = `Voici tes fichiers pour « ${o.beatTitle} » (licence ${o.licenseName}) : ${url}\n(le lien expire au bout de quelques jours)\n\nTon contrat : ${orderUrl(o)}\n\n${site.producerName}`;
-  return { subject: `🎧 Tes fichiers : « ${o.beatTitle} »`, html, text, replyTo: config.producerEmail || undefined };
+  const text = `Voici tes fichiers pour ${titles(orders)} : ${url}\n(le lien expire au bout de quelques jours)\n\n${itemsText(orders)}\n\n${site.producerName}`;
+  return { subject: `🎧 Tes fichiers : ${titles(orders)}`, html, text, replyTo: config.producerEmail || undefined };
 }
 
 // ----------------------------------------------------------------------------

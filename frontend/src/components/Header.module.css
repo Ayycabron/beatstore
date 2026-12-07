@@ -17,3 +17,5 @@
 .account svg { color: var(--accent-soft); }
 .count { font-family: var(--font-mono); font-size: 11px; font-weight: 500; min-width: 18px; height: 18px; padding: 0 5px; display: inline-grid; place-items: center; background: var(--accent); color: #fff; }
 @media (max-width: 560px) { .accountLabel { display: none; } }
+.cartBtn { border: 0; background: none; padding: 0; cursor: pointer; font: inherit; }
+.cartBtn svg { color: var(--text); }

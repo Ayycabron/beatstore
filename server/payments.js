@@ -7,6 +7,7 @@ import { findBeat, invalidateBeats } from './beats.js';
 import * as store from './store.js';
 import { sendMail } from './mailer.js';
 import { producerSale, clientReceipt } from './emails.js';
+import { applyOffer, offerLabel } from '../shared/offer.js';
 
 let client = null;
 export function stripe() {
@@ -40,123 +41,186 @@ export function priceFor(license, beat) {
   return license.price;
 }
 
-export async function createCheckout({ beatSlug, licenseId, name, artist, email }, origin) {
-  const beat = await findBeat(beatSlug);
-  if (!beat || beat.sold) throw fail(404, 'Cette prod n\'est plus disponible.');
-  const license = licenses.licenses.find((l) => l.id === licenseId);
-  if (!license || !buyable(license)) throw fail(400, 'Licence indisponible à l\'achat en ligne.');
-  const price = priceFor(license, beat);
+export const MAX_ITEMS = 10;
 
+/** Panier → lignes avec prix (une licence par prod), offre appliquée. Utilisé par le paiement et l'aperçu. */
+export async function priceCart(rawItems) {
+  const list = Array.isArray(rawItems) ? rawItems.slice(0, MAX_ITEMS + 1) : [];
+  if (!list.length) throw fail(400, 'Ton panier est vide.');
+  if (list.length > MAX_ITEMS) throw fail(400, `${MAX_ITEMS} prods maximum par commande.`);
+  const seen = new Set();
+  const lines = [];
+  for (const it of list) {
+    const slug = String(it?.beat || '').slice(0, 120);
+    if (seen.has(slug)) continue; // une seule licence par prod
+    seen.add(slug);
+    const beat = await findBeat(slug);
+    if (!beat || beat.sold) throw fail(409, `« ${beat?.title || slug} » n'est plus disponible : retire-la du panier.`);
+    const license = licenses.licenses.find((l) => l.id === it?.license);
+    if (!license || !buyable(license)) throw fail(400, 'Licence indisponible à l\'achat en ligne.');
+    lines.push({ beat, license, price: priceFor(license, beat), exclusive: !!license.exclusive });
+  }
+  return applyOffer(lines, site.offer);
+}
+
+// Métadonnées Stripe : 500 caractères max par valeur → le panier est découpé en plusieurs clés.
+const packItems = (items) => {
+  const chunks = [];
+  let cur = '';
+  for (const it of items) {
+    const part = `${it.beat.slug}|${it.license.id}|${it.pay}`;
+    if (cur && cur.length + part.length + 1 > 490) { chunks.push(cur); cur = ''; }
+    cur = cur ? `${cur},${part}` : part;
+  }
+  if (cur) chunks.push(cur);
+  return Object.fromEntries(chunks.map((c, i) => [`items_${i}`, c]));
+};
+const unpackItems = (m) => {
+  const keys = Object.keys(m).filter((k) => /^items_\d+$/.test(k)).sort((a, b) => a.slice(6) - b.slice(6));
+  if (!keys.length) return m.beat ? [{ slug: m.beat, license: m.license, pay: null }] : []; // ancien format : 1 prod
+  return keys.flatMap((k) => m[k].split(',')).map((p) => {
+    const [slug, license, pay] = p.split('|');
+    return { slug, license, pay: Number(pay) };
+  });
+};
+
+export async function createCheckout({ items, name, artist, email }, origin) {
+  const cart = await priceCart(items);
+  if (cart.total <= 0) throw fail(400, 'Total nul : ajoute une licence payante.');
+  const n = cart.items.length;
   const session = await stripe().checkout.sessions.create({
     mode: 'payment',
     locale: 'fr',
     billing_address_collection: 'required',
     allow_promotion_codes: true, // codes promo créés dans Stripe → Produits → Coupons
     ...(email ? { customer_email: email } : {}),
-    line_items: [{
+    line_items: cart.items.map((it) => ({
       quantity: 1,
       price_data: {
         currency: 'eur',
-        unit_amount: Math.round(price * 100),
+        unit_amount: Math.round(it.pay * 100),
         product_data: {
-          name: `« ${beat.title} » · Licence ${license.name}`,
-          description: license.exclusive ? 'Exclusivité : WAV + pistes, prod retirée du catalogue.' : `Fichier${license.limits.stems ? 's WAV + pistes' : ' WAV'}, contrat à ton nom.`,
+          name: `« ${it.beat.title} » · Licence ${it.license.name}${it.free ? ' · OFFERTE' : ''}`,
+          description: it.free
+            ? `Offerte avec l'offre ${offerLabel(site.offer)} (prix normal ${it.price} €).`
+            : it.license.exclusive ? 'Exclusivité : WAV + pistes, prod retirée du catalogue.' : `Fichier${it.license.limits.stems ? 's WAV + pistes' : ' WAV'}, contrat à ton nom.`,
         },
       },
-    }],
-    metadata: { beat: beat.slug, license: license.id, name, artist },
-    payment_intent_data: { description: `${beat.title} · ${license.name}`, metadata: { beat: beat.slug, license: license.id } },
+    })),
+    metadata: { name, artist, ...packItems(cart.items) },
+    payment_intent_data: { description: n === 1 ? `${cart.items[0].beat.title} · ${cart.items[0].license.name}` : `${n} licences : ${cart.items.map((it) => it.beat.title).join(', ')}`.slice(0, 900) },
     custom_text: {
-      submit: { message: 'En payant, tu acceptes le contrat de licence et tu demandes la livraison immédiate du fichier : tu renonces donc au droit de rétractation (art. L221-28 13° du Code de la consommation).' },
+      submit: { message: `En payant, tu acceptes ${n > 1 ? 'les contrats' : 'le contrat'} de licence et tu demandes la livraison immédiate : tu renonces donc au droit de rétractation (art. L221-28 13° du Code de la consommation).` },
     },
     success_url: `${origin}/merci?session_id={CHECKOUT_SESSION_ID}`,
-    cancel_url: `${origin}/prod/${beat.slug}`,
+    cancel_url: `${origin}/?panier=1`,
   });
   return { url: session.url };
 }
 
 const fmtAddress = (a) => (a ? [a.line1, a.line2, [a.postal_code, a.city].filter(Boolean).join(' '), a.country].filter(Boolean).join(', ') : '');
+const round2 = (n) => Math.round(n * 100) / 100;
 
 /**
- * Enregistre la commande d'une session Stripe payée (appelé par le webhook ET par la page /merci).
- * Idempotent : une session ne crée qu'une commande, les e-mails ne partent qu'une fois.
+ * Enregistre les commandes d'une session Stripe payée (appelé par le webhook ET par la page /merci).
+ * Une commande (= un contrat) par prod du panier. Idempotent : les e-mails ne partent qu'une fois.
  */
 export async function fulfill(sessionId) {
-  const existing = (await store.read()).orders.find((o) => o.sessionId === sessionId);
-  if (existing) return existing;
+  const mine = (d) => d.orders.filter((o) => o.sessionId === sessionId).reverse();
+  const existing = mine(await store.read());
+  if (existing.length) return existing;
 
   const s = await stripe().checkout.sessions.retrieve(sessionId);
   if (s.payment_status !== 'paid') return null;
   const m = s.metadata || {};
-  const license = licenses.licenses.find((l) => l.id === m.license);
-  if (!license) throw fail(400, 'Licence inconnue dans la session.');
-  const beat = await findBeat(m.beat);
+  const wanted = unpackItems(m);
+  if (!wanted.length) throw fail(400, 'Panier introuvable dans la session.');
   const details = s.customer_details || {};
   const createdAt = new Date((s.created || Date.now() / 1000) * 1000).toISOString();
-  const amount = (s.amount_total ?? 0) / 100;
+  const total = (s.amount_total ?? 0) / 100;
+  const email = (details.email || s.customer_email || '').toLowerCase();
+  const address = fmtAddress(details.address);
+
+  const lines = [];
+  for (const w of wanted) {
+    const license = licenses.licenses.find((l) => l.id === w.license);
+    if (!license) throw fail(400, 'Licence inconnue dans la session.');
+    const beat = await findBeat(w.slug);
+    lines.push({ ...w, license, title: beat?.title || w.slug, pay: w.pay ?? total });
+  }
+  // Code promo Stripe éventuel : la remise est répartie au prorata sur les contrats
+  const sum = lines.reduce((t, l) => t + l.pay, 0);
+  const factor = sum > 0 ? total / sum : 0;
+  let left = total;
+  lines.forEach((l, i) => {
+    l.amount = i === lines.length - 1 ? round2(left) : round2(l.pay * factor);
+    left -= l.amount;
+  });
+  const freeNote = site.offer ? `offre « ${offerLabel(site.offer)} »` : 'offre commerciale';
 
   let created = false;
-  const order = await store.update((d) => {
-    const dup = d.orders.find((o) => o.sessionId === sessionId);
-    if (dup) return dup;
+  const orders = await store.update((d) => {
+    const dup = mine(d);
+    if (dup.length) return dup;
     created = true;
-    const o = {
-      id: randomUUID().slice(0, 8).toUpperCase(),
-      key: randomBytes(16).toString('hex'),
-      sessionId,
-      paymentIntent: typeof s.payment_intent === 'string' ? s.payment_intent : s.payment_intent?.id || null,
-      createdAt,
-      status: 'paid',
-      beat: m.beat,
-      beatTitle: beat?.title || m.beat,
-      licenseId: license.id,
-      licenseName: license.name,
-      amount,
-      buyer: {
-        name: m.name || details.name || '',
-        artist: m.artist || '',
-        email: (details.email || s.customer_email || '').toLowerCase(),
-        address: fmtAddress(details.address),
-      },
-      // Le contrat est figé au moment de la vente (une future modif des licences ne le change pas).
-      contract: {
-        license,
-        fields: {
-          beat: beat?.title || m.beat,
-          date: new Date(createdAt).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }),
-          price: amount,
-          paymentMethod: 'carte bancaire, paiement en ligne sécurisé (Stripe)',
-          licenseeName: m.name || details.name || '',
-          licenseeArtist: m.artist || '',
-          licenseeAddress: fmtAddress(details.address),
-          licenseeEmail: (details.email || '').toLowerCase(),
-          producerEmail: config.producerEmail || '',
-          priorLicenses: '0',
-          masterRoyalty: '0',
+    const date = new Date(createdAt).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
+    const made = lines.map((l) => {
+      const o = {
+        id: randomUUID().slice(0, 8).toUpperCase(),
+        key: randomBytes(16).toString('hex'),
+        sessionId,
+        paymentIntent: typeof s.payment_intent === 'string' ? s.payment_intent : s.payment_intent?.id || null,
+        createdAt,
+        status: 'paid',
+        beat: l.slug,
+        beatTitle: l.title,
+        licenseId: l.license.id,
+        licenseName: l.license.name,
+        amount: l.amount,
+        free: l.pay === 0,
+        cartSize: lines.length,
+        buyer: { name: m.name || details.name || '', artist: m.artist || '', email, address },
+        // Le contrat est figé au moment de la vente (une future modif des licences ne le change pas).
+        contract: {
+          license: l.license,
+          fields: {
+            beat: l.title,
+            date,
+            price: l.amount,
+            paymentMethod: l.pay === 0 ? freeNote : 'carte bancaire, paiement en ligne sécurisé (Stripe)',
+            licenseeName: m.name || details.name || '',
+            licenseeArtist: m.artist || '',
+            licenseeAddress: address,
+            licenseeEmail: email,
+            producerEmail: config.producerEmail || '',
+            priorLicenses: '0',
+            masterRoyalty: '0',
+          },
         },
-      },
-      history: [{ at: new Date().toISOString(), action: 'paid' }],
-    };
-    d.orders.unshift(o);
-    if (license.exclusive) d.sold[m.beat] = { at: createdAt, order: o.id };
-    // La demande liée (même e-mail, même prod) passe en « vendue »
-    const req = d.requests.find((r) => r.beat === m.beat && r.email === o.buyer.email && r.status !== 'sold');
-    if (req) {
-      req.status = 'sold';
-      req.license = license.id;
-      req.history.push({ at: o.createdAt, action: 'status:sold', order: o.id });
-    }
-    return o;
+        history: [{ at: new Date().toISOString(), action: 'paid' }],
+      };
+      if (l.license.exclusive) d.sold[l.slug] = { at: createdAt, order: o.id };
+      // La demande liée (même e-mail, même prod) passe en « vendue »
+      const req = d.requests.find((r) => r.beat === l.slug && r.email === email && r.status !== 'sold');
+      if (req) {
+        req.status = 'sold';
+        req.license = l.license.id;
+        req.history.push({ at: createdAt, action: 'status:sold', order: o.id });
+      }
+      return o;
+    });
+    d.orders.unshift(...[...made].reverse());
+    return made;
   });
 
   if (created) {
-    if (license.exclusive) invalidateBeats();
+    if (orders.some((o) => o.licenseId === 'exclusive')) invalidateBeats();
     const jobs = [];
-    if (order.buyer.email) jobs.push(sendMail({ to: order.buyer.email, ...clientReceipt(order) }));
-    if (config.producerEmail) jobs.push(sendMail({ to: config.producerEmail, ...producerSale(order) }));
+    if (email) jobs.push(sendMail({ to: email, ...clientReceipt(orders) }));
+    if (config.producerEmail) jobs.push(sendMail({ to: config.producerEmail, ...producerSale(orders) }));
     for (const r of await Promise.allSettled(jobs)) if (r.status === 'rejected') console.error('[mail] échec :', r.reason?.message || r.reason);
   }
-  return order;
+  return orders;
 }
 
 /** Webhook Stripe : signature vérifiée si STRIPE_WEBHOOK_SECRET est défini, sinon l'événement est relu chez Stripe. */

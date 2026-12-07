@@ -6,6 +6,9 @@ import Footer from './components/Footer.jsx'
 import PlayerDock from './components/PlayerDock.jsx'
 import RequestSheet from './components/RequestSheet.jsx'
 import BuySheet from './components/BuySheet.jsx'
+import CartSheet from './components/CartSheet.jsx'
+import CartToast from './components/CartToast.jsx'
+import { useCart } from './lib/cart.js'
 import Home from './pages/Home.jsx'
 
 // Pages secondaires chargées à la demande : la page d'accueil reste légère.
@@ -28,6 +31,7 @@ export default function App() {
   const [error, setError] = useState('')
   const [requesting, setRequesting] = useState(null)
   const [buying, setBuying] = useState(null) // { beat, license }
+  const cartOpen = useCart((s) => s.open)
 
   useEffect(() => {
     api('/api/config').then(setCfg).catch((e) => setError(e.message))
@@ -57,12 +61,14 @@ export default function App() {
 
   return (
     <>
-      <Header site={cfg?.site} />
+      <Header site={cfg?.site} payments={payments} />
       {error && <div className="container"><p role="alert" style={{ color: 'var(--danger)' }}>Le serveur ne répond pas ({error}).</p></div>}
       <Suspense fallback={<main style={{ minHeight: '70vh' }} />}>{page}</Suspense>
       <Footer site={cfg?.site} />
       {!isAdmin && <PlayerDock onRequest={setRequesting} onBuy={buy} />}
       {requesting && <RequestSheet beat={requesting} usages={cfg?.usages} site={cfg?.site} onClose={() => setRequesting(null)} />}
+      {payments && !isAdmin && <CartToast />}
+      {payments && cartOpen && <CartSheet beats={beats} licenses={cfg?.licenses} site={cfg?.site} />}
       {buying && <BuySheet beat={buying.beat} initial={buying.license} licenses={cfg?.licenses} site={cfg?.site} onClose={() => setBuying(null)} />}
     </>
   )

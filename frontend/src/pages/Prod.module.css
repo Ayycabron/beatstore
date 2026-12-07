@@ -75,3 +75,5 @@
   .actions > * { flex: 1 1 auto; justify-content: center; }
   .share { flex: 0 0 auto !important; }
 }
+.offer { margin: -8px 0 20px; padding: 12px 14px; border: 1px solid var(--accent); background: var(--accent-dim); font-size: 13.5px; color: var(--text-2); }
+.offer b { color: var(--text); text-transform: uppercase; letter-spacing: 0.03em; margin-right: 8px; }

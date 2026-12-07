@@ -4,6 +4,8 @@ import { player, useIsPlaying, useProgress, usePlayer } from '../player/store.js
 import { usePeaks } from '../player/peaks.js'
 import { fmtTime } from '../lib/format.js'
 import { buyable, priceFor, euros } from '../lib/price.js'
+import { cart, useCart } from '../lib/cart.js'
+import { offerLabel } from '../../../shared/offer.js'
 import Cover from '../components/Cover.jsx'
 import Waveform from '../components/Waveform.jsx'
 import FavButton from '../components/FavButton.jsx'
@@ -18,6 +20,7 @@ export default function Prod({ slug, cfg, beats, onRequest, onBuy }) {
   const live = usePlayer((s) => (s.current?.slug === slug ? s.duration : 0))
   const peaks = usePeaks(slug, !!beat)
   const [copied, setCopied] = useState(false)
+  const inCart = useCart((s) => s.items.find((i) => i.beat === slug)?.license)
   const payments = cfg?.payments?.enabled
   const site = cfg?.site
 
@@ -99,6 +102,7 @@ export default function Prod({ slug, cfg, beats, onRequest, onBuy }) {
             <h2 className={`display ${styles.h2}`}>Licences</h2>
             <Link to="/licences" className={styles.more}>Tout comparer <Arrow size={14} /></Link>
           </div>
+          {payments && site?.offer && <p className={styles.offer}><b>{offerLabel(site.offer)}</b> 3 prods dans le panier : la moins chère est offerte (hors exclu).</p>}
           <ol className={styles.licenses}>
             {options.map((l) => (
               <li key={l.id} className={l.exclusive ? styles.exclu : ''}>
@@ -106,7 +110,7 @@ export default function Prod({ slug, cfg, beats, onRequest, onBuy }) {
                 <ul className={styles.lFeat}>{licenseFeatures(l).filter(([, ok]) => ok).slice(0, 3).map(([f]) => <li key={f}>{f}</li>)}</ul>
                 <span className={styles.lPrice}>{euros(priceFor(l, beat))}</span>
                 {payments
-                  ? <button className="btn btn-sm" onClick={() => onBuy(beat, l.id)}>Acheter</button>
+                  ? <button className={`btn btn-sm ${inCart === l.id ? 'btn-primary' : ''}`} onClick={() => (inCart === l.id ? cart.show() : cart.add(beat, l.id))}>{inCart === l.id ? <><Check size={14} /> Au panier</> : 'Ajouter'}</button>
                   : <button className="btn btn-sm" onClick={() => onRequest(beat)}>Demander</button>}
               </li>
             ))}

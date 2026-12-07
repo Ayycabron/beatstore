@@ -22,7 +22,7 @@ export default function Home({ cfg, beats, onRequest, onBuy }) {
   const facts = [
     ['WAV', `dès ${minPrice} €`],
     ...(excluLabel ? [['Exclu', excluLabel]] : []),
-    ['MP3', 'jamais vendu'],
+    ...(cfg?.payments?.enabled && site.offer ? [['Offre', `${site.offer.buy} achetées = ${site.offer.free} offerte`]] : [['MP3', 'jamais vendu']]),
     ['Réponse', `sous ${site.replyDelay || '24 h'}`],
   ]
 

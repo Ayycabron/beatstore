@@ -55,8 +55,8 @@ export function renderContract(license, f = {}, site = {}) {
   const sync = !!license.sync;
   const producerArtist = v(f.producerArtist || site.producerName);
   const credit = f.creditLine || site.creditLine || `Prod. ${producerArtist}`;
-  const price = f.price || (license.priceMax ? '' : license.price);
-  const priceText = price ? `${price} €` : `${BLANK} €`;
+  const price = f.price === 0 || f.price === '0' ? 0 : f.price || (license.priceMax ? '' : license.price);
+  const priceText = price !== '' && price != null ? `${price} €` : `${BLANK} €`;
   const vat = legal.vatMention ? ` (${legal.vatMention})` : '';
   const files = license.files.map((x) => `- ${x}`).join('\n');
   const years = license.durationYears;
@@ -173,7 +173,8 @@ export function renderContract(license, f = {}, site = {}) {
   // ---------------------------------------------------------------------------
   p('## Article 5 : Prix et paiement');
   p();
-  p(`En contrepartie des droits concédés, le Licencié verse au Producteur la somme forfaitaire de **${priceText}**${vat}, payable en une fois par ${v(f.paymentMethod)} avant toute livraison.`);
+  if (price === 0) p(`La présente licence est concédée **à titre gracieux (0 €)**, au titre d'une offre commerciale liée à l'achat d'autres licences (${v(f.paymentMethod)}). Elle confère les mêmes droits qu'une licence payée du même type.`);
+  else p(`En contrepartie des droits concédés, le Licencié verse au Producteur la somme forfaitaire de **${priceText}**${vat}, payable en une fois par ${v(f.paymentMethod)} avant toute livraison.`);
   p();
   p('Cette somme ne remplace pas la rémunération du Producteur au titre de ses droits d\'auteur gérés par la SACEM (article 7), qui reste proportionnelle aux recettes d\'exploitation, conformément à l\'article L.131-4 du Code de la propriété intellectuelle.');
   p();

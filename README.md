@@ -96,6 +96,7 @@ Raccourcis du lecteur : `Espace` lecture/pause, `←` `→` ±5 s, `Maj` + `←`
 
 - **Acheter** : sur chaque prod, le client choisit sa licence, met son nom (il figure sur le contrat), accepte le contrat et paie sur la page Stripe. La commande arrive dans l'admin, onglet **Ventes** : colle le lien WeTransfer, le client le reçoit par e-mail. Une exclu sort du catalogue dès le paiement (et y revient si tu la marques remboursée).
 - **Variables Vercel** : `STRIPE_SECRET_KEY` (commence par `sk_test_` pour tester), `STRIPE_WEBHOOK_SECRET`. Webhook Stripe : `https://TON-SITE/api/stripe/webhook`, événements `checkout.session.completed` et `checkout.session.async_payment_succeeded`.
+- **Panier + offre** : `config/site.json` → `"offer": { "buy": 2, "free": 1 }` = sur 3 prods au panier, la moins chère est offerte (hors exclu). Supprime la ligne pour arrêter l'offre. Un contrat par prod ; un seul lien WeTransfer pour toute la commande depuis l'admin.
 - **Page par prod** : `/prod/nom-de-la-prod`, avec aperçu (titre, cover) quand on partage le lien.
 - **Mes prods** : cœur sur chaque prod, liste à réécouter dans « Mes prods ». Connexion par lien e-mail (SMTP requis) pour garder ses favoris sur tous ses appareils et retrouver ses contrats. Toujours aucun téléchargement.
 - **À remplir** dans `config/site.json` → `legal` : `siret`, `address`, `mediator` (affichés dans les CGV et les contrats).

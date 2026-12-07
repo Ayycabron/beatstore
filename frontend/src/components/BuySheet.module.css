@@ -26,3 +26,7 @@
   background: var(--bg-raised); font-size: 12.5px;
 }
 .secure { margin: -4px 0 0; text-align: center; font-family: var(--font-mono); font-size: 11px; color: var(--text-3); text-transform: uppercase; letter-spacing: 0.05em; }
+.offer { margin: 0; padding: 12px 14px; border: 1px solid var(--accent); background: var(--accent-dim); font-size: 13.5px; color: var(--text-2); }
+.offer b { display: block; color: var(--text); text-transform: uppercase; letter-spacing: 0.03em; margin-bottom: 2px; }
+.buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+@media (max-width: 560px) { .buttons { grid-template-columns: 1fr; } }

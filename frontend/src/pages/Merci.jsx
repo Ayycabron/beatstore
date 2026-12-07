@@ -3,6 +3,7 @@ import { api } from '../lib/api.js'
 import { Link } from '../lib/router.jsx'
 import { euros } from '../lib/price.js'
 import { useAccount } from '../lib/account.js'
+import { cart } from '../lib/cart.js'
 import { Check } from '../components/Icons.jsx'
 import styles from './Merci.module.css'
 
@@ -10,7 +11,7 @@ import styles from './Merci.module.css'
 export default function Merci({ cfg }) {
   const id = new URLSearchParams(window.location.search).get('session_id')
   const session = useAccount((s) => s.session)
-  const [state, setState] = useState({ order: null, error: '', pending: !!id })
+  const [state, setState] = useState({ orders: null, error: '', pending: !!id })
 
   useEffect(() => {
     if (!id) return
@@ -19,37 +20,48 @@ export default function Merci({ cfg }) {
     const check = async () => {
       try {
         const r = await api(`/api/checkout/session?id=${encodeURIComponent(id)}`)
-        if (r.order) return setState({ order: r.order, error: '', pending: false })
+        if (r.orders) {
+          cart.clear()
+          return setState({ orders: r.orders, error: '', pending: false })
+        }
         if (++tries < 8) timer = setTimeout(check, 2500) // paiement en cours de validation
-        else setState({ order: null, error: 'Le paiement est encore en cours de validation. Tu recevras un e-mail dès qu\'il est confirmé.', pending: false })
+        else setState({ orders: null, error: 'Le paiement est encore en cours de validation. Tu recevras un e-mail dès qu\'il est confirmé.', pending: false })
       } catch (e) {
-        setState({ order: null, error: e.message, pending: false })
+        setState({ orders: null, error: e.message, pending: false })
       }
     }
     check()
     return () => clearTimeout(timer)
   }, [id])
 
-  const o = state.order
+  const list = state.orders
+  const total = list?.reduce((t, o) => t + o.amount, 0)
+  const many = list?.length > 1
   return (
     <main className={`container ${styles.page}`}>
       {state.pending && <p className={styles.wait}>Confirmation du paiement…</p>}
-      {o && (
+      {list && (
         <>
           <div className={styles.check}><Check size={34} /></div>
-          <span className="eyebrow">Commande {o.id}</span>
+          <span className="eyebrow">{many ? `${list.length} licences` : `Commande ${list[0].id}`} · {euros(total)} payés</span>
           <h1 className={`display ${styles.h1}`}>Merci<em>.</em></h1>
-          <p className={styles.lead}>
-            <b>« {o.beatTitle} »</b>, licence {o.licenseName} : {euros(o.amount)} payés.
-          </p>
+
+          <ol className={styles.orders}>
+            {list.map((o) => (
+              <li key={o.id}>
+                <div><b>{o.beatTitle}</b><small>Licence {o.licenseName}{o.free ? ' · offerte' : ` · ${euros(o.amount)}`}</small></div>
+                <Link to={`/commande/${o.id}?k=${o.key}`} className="btn btn-sm">Contrat</Link>
+              </li>
+            ))}
+          </ol>
+
           <ol className={styles.steps}>
-            <li><span><b>Ton contrat est prêt</b>, à ton nom. Garde-le, c'est ta preuve de licence.</span></li>
-            <li><span><b>Tu reçois les fichiers</b> par WeTransfer{o.email ? <> sur <b>{o.email}</b></> : ''} sous {cfg?.site?.replyDelay || '24 h'}.</span></li>
+            <li><span><b>{many ? 'Tes contrats sont prêts' : 'Ton contrat est prêt'}</b>, à ton nom. Garde{many ? '-les' : '-le'}, c'est ta preuve de licence.</span></li>
+            <li><span><b>Tu reçois les fichiers</b> par WeTransfer{list[0].email ? <> sur <b>{list[0].email}</b></> : ''} sous {cfg?.site?.replyDelay || '24 h'}.</span></li>
             <li><span><b>Pense au crédit</b> : « {cfg?.site?.creditLine} » sur ta sortie.</span></li>
           </ol>
           <div className={styles.actions}>
-            <Link to={`/commande/${o.id}?k=${o.key}`} className="btn btn-primary btn-lg">Voir mon contrat</Link>
-            {cfg?.accounts?.enabled && !session && <Link to="/compte" className="btn btn-ghost btn-lg">Créer mon compte</Link>}
+            {cfg?.accounts?.enabled && !session && <Link to="/compte" className="btn btn-primary btn-lg">Retrouver mes achats dans mon compte</Link>}
             <Link to="/#catalogue" className="btn btn-ghost btn-lg">Retour au catalogue</Link>
           </div>
         </>
