@@ -75,7 +75,7 @@ Le plan gratuit de Render met le site en veille après 15 min sans visite (premi
 
 ### Mix & mastering (page `/mix-mastering` + section sur l'accueil)
 
-Dans `config/site.json` → `studio` : prix (`services`, Mix 70 €, Mastering 30 €, pack automatique 100 €), remise si le son est fait sur une de tes prods (`prodDiscount`, en %), et **ton matériel** pour montrer la qualité du studio :
+Dans `config/site.json` → `studio` : prix (`services` : Mix 70 €, Mastering 50 € ; `packPrice` : les deux 100 €), remise si le son est fait sur une de tes prods (`prodDiscount`, en %), et **ton matériel** pour montrer la qualité du studio :
 
 ```json
 "photo": "/studio.jpg",

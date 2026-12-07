@@ -6,7 +6,9 @@ export function studioOffers(studio) {
   const list = studio?.services || [];
   const offers = list.map((s) => ({ id: s.id, name: s.name, pitch: s.pitch, price: s.price, ids: [s.id] }));
   if (list.length > 1) {
-    offers.push({ id: 'both', name: list.map((s) => s.name).join(' + '), pitch: 'Les deux, enchaînés.', price: list.reduce((t, s) => t + s.price, 0), ids: list.map((s) => s.id) });
+    const sum = list.reduce((t, s) => t + s.price, 0);
+    const price = Number(studio.packPrice) || sum; // prix du pack (config : studio.packPrice), sinon la somme
+    offers.push({ id: 'both', name: list.map((s) => s.name).join(' + '), pitch: price < sum ? `Les deux enchaînés : ${sum - price} € de moins que séparément.` : 'Les deux, enchaînés.', price, ids: list.map((s) => s.id) });
   }
   return offers;
 }
