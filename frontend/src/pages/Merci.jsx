@@ -6,6 +6,7 @@ import { useAccount } from '../lib/account.js'
 import { cart } from '../lib/cart.js'
 import { Check } from '../components/Icons.jsx'
 import styles from './Merci.module.css'
+import { creditFor } from '../../../shared/collabs.js'
 
 /** Retour de Stripe après paiement : on confirme la commande (le webhook peut arriver après). */
 export default function Merci({ cfg }) {
@@ -58,7 +59,7 @@ export default function Merci({ cfg }) {
           <ol className={styles.steps}>
             <li><span><b>{many ? 'Tes contrats sont prêts' : 'Ton contrat est prêt'}</b>, à ton nom. Garde{many ? '-les' : '-le'}, c'est ta preuve de licence.</span></li>
             <li><span><b>Tu reçois les fichiers</b> par WeTransfer{list[0].email ? <> sur <b>{list[0].email}</b></> : ''} sous {cfg?.site?.replyDelay || '24 h'}.</span></li>
-            <li><span><b>Pense au crédit</b> : « {cfg?.site?.creditLine} » sur ta sortie.</span></li>
+            <li><span><b>Pense au crédit</b> : {[...new Set(list.map((o) => creditFor(cfg?.site?.creditLine, o.collabs)))].map((c) => `« ${c} »`).join(', ')} sur ta sortie.</span></li>
           </ol>
           <div className={styles.actions}>
             {cfg?.accounts?.enabled && !session && <Link to="/compte" className="btn btn-primary btn-lg">Retrouver mes achats dans mon compte</Link>}

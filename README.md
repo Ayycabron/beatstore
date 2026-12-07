@@ -32,6 +32,8 @@ Contrats vierges : `contrats/*.md` et `contrats/pdf/*.pdf` (régénérer avec `n
 ## Ajouter une prod
 
 Nommage : `TITRE_140bpm_Am_TRAP.mp3` (+ `TITRE_140bpm_Am_TRAP.jpg` pour la cover).
+
+**Collab** : mets le nom du collaborateur n'importe où dans le nom du fichier, par exemple `TITRE x KANDY_140bpm_Am_TRAP.mp3`, `TITRE (feat Freaky Joe)_92bpm.mp3` ou `TITRE_140bpm_Am_TRAP_achille.mp3`. La collab est détectée toute seule : « Prod. Théo Hamel x Staruski » sur la page de la prod et dans le contrat, mention dans l'e-mail de vente, badge dans l'admin (onglet Prods). Kandy = Staruski. Liste des collaborateurs et de leurs alias : `config/collabs.json` (ajoute une ligne par nouveau nom). Pour corriger une prod à la main : `"collabs": ["Achille"]` (ou `[]`) dans `config/beats.json`.
 Dépose un **MP3 d'écoute avec ton tag vocal** : c'est ce qui protège vraiment, car tout son lu dans un navigateur peut être enregistré.
 
 - **Avec Dropbox** (recommandé en ligne) : dans le dossier `DROPBOX_BEATS_DIR` (par défaut `/beatstore/prods`). Apparaît sur le site en 1 minute.
@@ -70,6 +72,21 @@ Le plan gratuit de Render met le site en veille après 15 min sans visite (premi
 
 - `config/site.json` : nom, accroche, crédit (« Prod. Théo Hamel »), Instagram, adresse et SIRET pour les contrats, mention TVA (laisse « TVA non applicable, art. 293 B du CGI » seulement si tu es en micro-entreprise en franchise de TVA).
 - `PAYMENT_INFO` dans `.env` : comment on te paie (affiché dans l'e-mail des licences).
+
+### Mix & mastering (page `/mix-mastering` + section sur l'accueil)
+
+Dans `config/site.json` → `studio` : prix (`services`, Mix 70 €, Mastering 30 €, pack automatique 100 €), remise si le son est fait sur une de tes prods (`prodDiscount`, en %), et **ton matériel** pour montrer la qualité du studio :
+
+```json
+"photo": "/studio.jpg",
+"gear": [
+  { "category": "Écoute", "items": ["Enceintes …", "Casque …"] },
+  { "category": "Enregistrement", "items": ["Micro …", "Carte son …"] },
+  { "category": "Logiciels & plugins", "items": ["…"] }
+]
+```
+
+La photo va dans `frontend/public/`. Liste vide = bloc « Le studio » masqué. Les demandes arrivent par e-mail et dans l'admin, onglet Mix (rien n'est payé en ligne : tu cales le paiement en répondant).
 
 ### Sons sortis sur Spotify (page d'accueil)
 

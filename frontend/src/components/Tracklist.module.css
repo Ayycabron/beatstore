@@ -46,7 +46,8 @@
   font-size: 24px; line-height: 1; letter-spacing: 0.005em;
 }
 .tags { display: flex; gap: 6px; margin-top: 4px; font-family: var(--font-mono); font-weight: 600; font-size: 15.5px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-3); white-space: nowrap; overflow: hidden; }
-.tags span:not(.mobileMeta) + span:not(.mobileMeta)::before { content: '/ '; }
+.tags span:not(.mobileMeta):not(.collab) + span:not(.mobileMeta)::before { content: '/ '; }
+.collab { color: var(--accent-soft); margin-right: 4px; }
 .mobileMeta { display: none; text-transform: none; }
 .mobileMeta::before { content: '— '; }
 .meta { color: var(--text-2); font-size: 15px; }

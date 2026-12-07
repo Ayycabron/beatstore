@@ -140,9 +140,9 @@ const euros = (n) => `${Number(n).toLocaleString('fr-FR', { minimumFractionDigit
 const orderUrl = (o) => `${config.siteUrl}/commande/${o.id}?k=${o.key}`;
 
 const itemsTable = (orders) => `<table cellpadding="6" style="border-collapse:collapse;font-size:14px;width:100%">${orders
-  .map((o) => `<tr><td style="border-bottom:1px solid #eee"><b>« ${esc(o.beatTitle)} »</b><br><span style="color:#77738a">Licence ${esc(o.licenseName)}</span></td><td style="border-bottom:1px solid #eee;text-align:right;white-space:nowrap">${o.free ? '<b style="color:#8B3DFF">Offerte</b>' : euros(o.amount)}</td><td style="border-bottom:1px solid #eee;text-align:right"><a href="${esc(orderUrl(o))}" style="color:#17151f">Contrat</a></td></tr>`)
+  .map((o) => `<tr><td style="border-bottom:1px solid #eee"><b>« ${esc(o.beatTitle)} »</b><br><span style="color:#77738a">Licence ${esc(o.licenseName)}${o.collabs?.length ? ` · collab ${esc(o.collabs.join(', '))}` : ''}</span></td><td style="border-bottom:1px solid #eee;text-align:right;white-space:nowrap">${o.free ? '<b style="color:#8B3DFF">Offerte</b>' : euros(o.amount)}</td><td style="border-bottom:1px solid #eee;text-align:right"><a href="${esc(orderUrl(o))}" style="color:#17151f">Contrat</a></td></tr>`)
   .join('')}</table>`;
-const itemsText = (orders) => orders.map((o) => `- « ${o.beatTitle} », licence ${o.licenseName} : ${o.free ? 'offerte' : euros(o.amount)}\n  contrat : ${orderUrl(o)}`).join('\n');
+const itemsText = (orders) => orders.map((o) => `- « ${o.beatTitle} »${o.collabs?.length ? ` (collab ${o.collabs.join(', ')})` : ''}, licence ${o.licenseName} : ${o.free ? 'offerte' : euros(o.amount)}\n  contrat : ${orderUrl(o)}`).join('\n');
 const totalOf = (orders) => orders.reduce((t, o) => t + o.amount, 0);
 const titles = (orders) => (orders.length === 1 ? `« ${orders[0].beatTitle} »` : `${orders.length} prods`);
 
@@ -156,6 +156,7 @@ ${itemsTable(orders)}
     .map(([k, v]) => `<tr><td style="color:#77738a;vertical-align:top">${esc(k)}</td><td><b>${esc(v)}</b></td></tr>`)
     .join('')}</table>
 ${orders.some((o) => o.licenseId === 'exclusive') ? '<p><b>Exclu :</b> la prod est retirée du catalogue automatiquement.</p>' : ''}
+${orders.some((o) => o.collabs?.length) ? `<p><b>🤝 Collab :</b> ${esc([...new Set(orders.flatMap((o) => o.collabs || []))].join(', '))} : pense à partager.</p>` : ''}
 <p>👉 Envoie les fichiers (un seul WeTransfer pour toute la commande) depuis l'admin, onglet Ventes : le client reçoit le lien par e-mail.</p>
 <p>${button(`${config.siteUrl}/admin`, 'Ouvrir l\'admin')}</p>`);
   const text = `Vente : ${titles(orders)} · ${euros(totalOf(orders))}\n\n${itemsText(orders)}\n\n${rows.map(([k, v]) => `${k} : ${v}`).join('\n')}\n\nEnvoie les fichiers depuis ${config.siteUrl}/admin (onglet Ventes).`;
@@ -203,4 +204,43 @@ export function loginLink(url) {
 <p style="font-size:13px;color:#77738a">Le lien marche 30 minutes. Si tu n'as rien demandé, ignore cet e-mail.</p>`);
   const text = `Connexion à ton compte : ${url}\n(valable 30 minutes ; ignore cet e-mail si tu n'as rien demandé)`;
   return { subject: 'Ton lien de connexion', html, text };
+}
+
+// ----------------------------------------------------------------------------
+// Mix & mastering
+// ----------------------------------------------------------------------------
+const studioRows = (r) => [
+  ['Formule', r.offerName],
+  ['Prix', r.pct ? `${euros(r.total)} (au lieu de ${euros(r.base)}, −${r.pct} % : fait sur « ${r.beatTitle} »)` : euros(r.total)],
+  ['Nom', r.name],
+  ['Nom d\'artiste', r.artist],
+  ['E-mail', r.email],
+  ['Pistes', r.filesLink],
+  ['Message', r.message],
+].filter(([, v]) => v);
+
+export function producerStudio(r) {
+  const rows = studioRows(r);
+  const html = layout(`
+<p style="margin-top:0;font-size:18px"><b>🎚️ Demande de ${esc(r.offerName.toLowerCase())} · ${euros(r.total)}</b></p>
+<table cellpadding="6" style="border-collapse:collapse;font-size:14px">${rows
+    .map(([k, v]) => `<tr><td style="color:#77738a;vertical-align:top">${esc(k)}</td><td><b>${esc(v)}</b></td></tr>`)
+    .join('')}</table>
+<p>Réponds directement à cet e-mail pour lui écrire.</p>`);
+  const text = `Demande de ${r.offerName} · ${euros(r.total)}\n\n${rows.map(([k, v]) => `${k} : ${v}`).join('\n')}`;
+  return { subject: `🎚️ ${r.offerName} · ${r.artist || r.name || r.email} · ${euros(r.total)}`, html, text, replyTo: r.email };
+}
+
+export function clientStudioAck(r) {
+  const hi = firstName(r) ? `Salut ${esc(firstName(r))},` : 'Salut,';
+  const rows = studioRows(r).filter(([k]) => ['Formule', 'Prix', 'Pistes'].includes(k));
+  const html = layout(`
+<p style="margin-top:0">${hi}</p>
+<p>Bien reçu ta demande de <b>${esc(r.offerName.toLowerCase())}</b>. Je te réponds sous ${esc(site.replyDelay)} pour caler les détails et le paiement.</p>
+<table cellpadding="6" style="border-collapse:collapse;font-size:14px">${rows
+    .map(([k, v]) => `<tr><td style="color:#77738a;vertical-align:top">${esc(k)}</td><td><b>${esc(v)}</b></td></tr>`)
+    .join('')}</table>
+<p>${esc(site.producerName)}</p>`);
+  const text = `Salut,\n\nBien reçu ta demande de ${r.offerName}. Je te réponds sous ${site.replyDelay}.\n\n${rows.map(([k, v]) => `${k} : ${v}`).join('\n')}\n\n${site.producerName}`;
+  return { subject: `Ta demande de ${r.offerName.toLowerCase()} est bien reçue`, html, text, replyTo: config.producerEmail || undefined };
 }

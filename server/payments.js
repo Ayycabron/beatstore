@@ -8,6 +8,7 @@ import * as store from './store.js';
 import { sendMail } from './mailer.js';
 import { producerSale, clientReceipt } from './emails.js';
 import { applyOffer, offerLabel } from '../shared/offer.js';
+import { creditFor } from '../shared/collabs.js';
 
 let client = null;
 export function stripe() {
@@ -146,7 +147,7 @@ export async function fulfill(sessionId) {
     const license = licenses.licenses.find((l) => l.id === w.license);
     if (!license) throw fail(400, 'Licence inconnue dans la session.');
     const beat = await findBeat(w.slug);
-    lines.push({ ...w, license, title: beat?.title || w.slug, pay: w.pay ?? total });
+    lines.push({ ...w, license, title: beat?.title || w.slug, collabs: beat?.collabs || [], pay: w.pay ?? total });
   }
   // Code promo Stripe éventuel : la remise est répartie au prorata sur les contrats
   const sum = lines.reduce((t, l) => t + l.pay, 0);
@@ -176,6 +177,7 @@ export async function fulfill(sessionId) {
         beatTitle: l.title,
         licenseId: l.license.id,
         licenseName: l.license.name,
+        collabs: l.collabs,
         amount: l.amount,
         free: l.pay === 0,
         cartSize: lines.length,
@@ -185,6 +187,8 @@ export async function fulfill(sessionId) {
           license: l.license,
           fields: {
             beat: l.title,
+            collabs: l.collabs,
+            creditLine: creditFor(site.creditLine, l.collabs),
             date,
             price: l.amount,
             paymentMethod: l.pay === 0 ? freeNote : 'carte bancaire, paiement en ligne sécurisé (Stripe)',
@@ -247,7 +251,7 @@ export function publicOrder(o) {
     ...rest,
     legal: { ...site.legal },
     producerName: site.producerName,
-    creditLine: site.creditLine,
+    creditLine: o.contract?.fields?.creditLine || site.creditLine,
   };
 }
 

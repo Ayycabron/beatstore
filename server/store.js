@@ -1,4 +1,4 @@
-// Mini base de données JSON : { requests, links, orders, sold, users }
+// Mini base de données JSON : { requests, links, orders, sold, users, studio }
 // Stockée dans Vercel Blob ou Dropbox si configuré (persistant même sur un hébergeur gratuit), sinon dans data/db.json.
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import path from 'node:path';
@@ -34,6 +34,7 @@ async function load() {
   db.orders ||= [];
   db.sold ||= {};
   db.users ||= {};
+  db.studio ||= [];
   return db;
 }
 

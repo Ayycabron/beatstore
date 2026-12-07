@@ -1,0 +1,17 @@
+.grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+@media (max-width: 760px) { .grid { grid-template-columns: 1fr; } }
+.card {
+  composes: cut from global; --cut: 22px;
+  display: flex; flex-direction: column; gap: 10px; padding: 22px 22px 26px; text-align: left; color: var(--text); font: inherit;
+  transition: background-color 0.15s;
+}
+button.card { cursor: pointer; }
+button.card:hover { --bc: var(--text); }
+.pack { --bc: var(--accent); }
+.on, .on:hover { --fill: #f4f4f2; --bc: var(--accent); color: #0a0a0a; --text-2: rgba(10, 10, 10, 0.72); }
+.card h3 { margin: 0; font-family: var(--font-display); font-size: 24px; font-weight: 900; text-transform: uppercase; letter-spacing: 0.02em; line-height: 1; }
+.price span { font-family: var(--font-display); font-weight: 900; font-size: 76px; line-height: 0.85; letter-spacing: -0.01em; }
+.withProd { font-size: 13.5px; color: var(--text-2); }
+.withProd b { font-family: var(--font-display); font-size: 22px; font-weight: 900; color: var(--accent-soft); margin-right: 4px; }
+.on .withProd b { color: var(--accent); }
+.card p { margin: 0; color: var(--text-2); font-size: 13.5px; }

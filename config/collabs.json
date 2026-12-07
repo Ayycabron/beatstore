@@ -1,0 +1,8 @@
+{
+  "_comment": "Producteurs avec qui tu fais des collabs. Si un nom (ou un alias) apparaît dans le nom du fichier de la prod, la collab est détectée automatiquement : « MIDNIGHT x KANDY_140bpm_Am_TRAP.mp3 », « MIDNIGHT_140bpm_Am_TRAP_achille.mp3 », « MIDNIGHT (feat Freaky Joe)_92bpm.mp3 »... Le nom affiché est « name ». Ajoute une ligne pour chaque nouveau collaborateur.",
+  "collabs": [
+    { "name": "Staruski", "aliases": ["Kandy"] },
+    { "name": "Freaky Joe", "aliases": ["FreakyJoe"] },
+    { "name": "Achille", "aliases": [] }
+  ]
+}

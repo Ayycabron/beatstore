@@ -21,8 +21,9 @@ const Commande = lazy(() => import('./pages/Commande.jsx'))
 const Compte = lazy(() => import('./pages/Compte.jsx'))
 const Connexion = lazy(() => import('./pages/Connexion.jsx'))
 const Cgv = lazy(() => import('./pages/Cgv.jsx'))
+const Studio = lazy(() => import('./pages/Studio.jsx'))
 
-const TITLES = { '/licences': 'Licences', '/mentions': 'Mentions légales', '/admin': 'Admin', '/merci': 'Merci', '/compte': 'Mes prods', '/connexion': 'Connexion', '/cgv': 'Conditions de vente' }
+const TITLES = { '/licences': 'Licences', '/mentions': 'Mentions légales', '/admin': 'Admin', '/merci': 'Merci', '/compte': 'Mes prods', '/connexion': 'Connexion', '/cgv': 'Conditions de vente', '/mix-mastering': 'Mix & mastering' }
 
 export default function App() {
   const path = usePath()
@@ -52,6 +53,7 @@ export default function App() {
   else if (path === '/licences') page = <Licences cfg={cfg} />
   else if (path === '/mentions') page = <Mentions cfg={cfg} />
   else if (path === '/cgv') page = <Cgv cfg={cfg} />
+  else if (path === '/mix-mastering') page = <Studio cfg={cfg} beats={beats} />
   else if (path === '/merci') page = <Merci cfg={cfg} />
   else if (path === '/compte') page = <Compte cfg={cfg} beats={beats} />
   else if (path === '/connexion') page = <Connexion />

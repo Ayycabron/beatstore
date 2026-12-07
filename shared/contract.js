@@ -4,6 +4,8 @@
 
 const BLANK = '____________________';
 
+const collabNames = (c) => (Array.isArray(c) ? c : String(c || '').split(/\s*[,&]\s*|\s+x\s+/i)).map((x) => String(x).trim()).filter(Boolean);
+
 const fmtNumber = (n) => new Intl.NumberFormat('fr-FR').format(n).replace(/ /g, ' ');
 
 export function limitLabel(value, unit = '') {
@@ -54,7 +56,8 @@ export function renderContract(license, f = {}, site = {}) {
   const exclusive = !!license.exclusive;
   const sync = !!license.sync;
   const producerArtist = v(f.producerArtist || site.producerName);
-  const credit = f.creditLine || site.creditLine || `Prod. ${producerArtist}`;
+  const collabs = collabNames(f.collabs);
+  const credit = f.creditLine || [site.creditLine || `Prod. ${producerArtist}`, ...collabs].join(' x ');
   const price = f.price === 0 || f.price === '0' ? 0 : f.price || (license.priceMax ? '' : license.price);
   const priceText = price !== '' && price != null ? `${price} €` : `${BLANK} €`;
   const vat = legal.vatMention ? ` (${legal.vatMention})` : '';
@@ -208,6 +211,10 @@ export function renderContract(license, f = {}, site = {}) {
   p();
   p('Le Producteur reste l\'auteur de la composition musicale de la Prod. Le présent contrat ne cède **aucune part d\'édition** ni aucun droit d\'auteur au Licencié.');
   p();
+  if (collabs.length) {
+    p(`La Prod est coproduite avec **${collabs.join(', ')}**, co-compositeur${collabs.length > 1 ? 's' : ''} de la musique, crédité${collabs.length > 1 ? 's' : ''} dans la mention de l\'article sur le crédit et déclaré${collabs.length > 1 ? 's' : ''} à la SACEM aux côtés du Producteur. Le Producteur garantit disposer de l\'accord de ${collabs.length > 1 ? 'ses coproducteurs' : 'son coproducteur'} pour concéder seul la présente licence.`);
+    p();
+  }
   if (sync) {
     p('Le Licencié s\'engage à fournir les informations nécessaires (cue sheet, relevé de diffusion) pour que le Producteur perçoive ses droits auprès de la SACEM ou de tout organisme de gestion collective compétent.');
   } else {

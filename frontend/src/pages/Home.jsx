@@ -3,6 +3,7 @@ import Tracklist from '../components/Tracklist.jsx'
 import LicenseCards from '../components/LicenseCards.jsx'
 import Profile from '../components/Profile.jsx'
 import Reveal from '../components/Reveal.jsx'
+import StudioOffers from '../components/StudioOffers.jsx'
 import styles from './Home.module.css'
 
 // Lien Spotify (titre, album, playlist) → lecteur intégré officiel. Aucune clé API nécessaire.
@@ -115,6 +116,21 @@ export default function Home({ cfg, beats, onRequest, onBuy }) {
           </div>
           <LicenseCards licenses={lic} showPrices={site.showPricesOnSite} />
           <p className={styles.note}>{lic.note} Tu dépasses un plafond ? Tu passes à la licence du dessus en payant la différence.</p>
+        </section>
+      )}
+
+      {/* --------------------------------------------------- Mix & mastering */}
+      {site.studio && (
+        <section id="mix-mastering" className={`container ${styles.section}`}>
+          <div className={styles.sectionHead}>
+            <h2 className={`display ${styles.h2}`}>{site.studio.title || 'Mix & mastering'}</h2>
+            <Link to="/mix-mastering" className={styles.headLink}>Le studio →</Link>
+          </div>
+          <StudioOffers studio={site.studio} />
+          <div className={styles.studioFoot}>
+            {site.studio.prodDiscount > 0 && <p><b>−{site.studio.prodDiscount} %</b> si ton son est fait sur une de mes prods.</p>}
+            <Link to="/mix-mastering#envoyer" className="btn btn-primary btn-lg">Envoyer mon son →</Link>
+          </div>
         </section>
       )}
 

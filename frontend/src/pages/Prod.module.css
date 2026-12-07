@@ -15,6 +15,7 @@
 
 .info { min-width: 0; padding-top: 8px; }
 .title { font-size: clamp(44px, 7vw, 112px); line-height: 0.9; margin: 14px 0 24px; overflow-wrap: anywhere; }
+.collab { margin: -10px 0 22px; font-family: var(--font-display); font-weight: 800; font-size: 22px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--accent-soft); }
 .facts { display: flex; gap: 0; margin: 0 0 18px; border-top: var(--rule); border-bottom: var(--rule-thin); }
 .facts div { flex: 1; padding: 12px 0; }
 .facts div + div { padding-left: 16px; border-left: var(--rule-thin); }

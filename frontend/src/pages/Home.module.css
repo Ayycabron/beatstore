@@ -65,3 +65,8 @@
 .embedTrack { height: 152px; }
 .embedList { height: 352px; grid-column: 1 / -1; }
 @media (max-width: 720px) { .spotify { grid-template-columns: 1fr; } }
+
+/* ---------------------------------------------------- Mix & mastering */
+.studioFoot { display: flex; align-items: center; justify-content: space-between; gap: 16px 32px; flex-wrap: wrap; margin-top: 18px; }
+.studioFoot p { margin: 0; color: var(--text-2); font-size: 16px; }
+.studioFoot b { font-family: var(--font-display); font-weight: 900; font-size: 30px; color: var(--accent-soft); margin-right: 6px; vertical-align: -2px; }

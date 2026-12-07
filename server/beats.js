@@ -1,7 +1,8 @@
 import { readdir } from 'node:fs/promises';
 import path from 'node:path';
 import { Readable } from 'node:stream';
-import { config, beatsSource, beatOverrides, licenses } from './config.js';
+import { config, beatsSource, beatOverrides, licenses, collabList } from './config.js';
+import { detectCollabs } from '../shared/collabs.js';
 import { dropbox, temporaryLink } from './dropbox.js';
 import { listBeatFiles, readBlob } from './blob.js';
 
@@ -17,10 +18,20 @@ export const slugify = (s) =>
     .replace(/(^-|-$)/g, '');
 
 // Convention : TITRE_140bpm_Am_TRAP.mp3  (tout après le titre est optionnel, dans n'importe quel ordre)
-export function parseBeatFilename(filename) {
+// Collab : le nom d'un collaborateur (config/collabs.json) n'importe où, ex. « TITRE x KANDY_140bpm.mp3 »
+export function parseBeatFilename(filename, collabs = collabList()) {
   const base = filename.replace(/\.[^.]+$/, '');
-  const [rawTitle, ...rest] = base.split('_').map((p) => p.trim()).filter(Boolean);
-  const title = (rawTitle || base).toUpperCase();
+  const [rawTitle, ...segments] = base.split('_').map((p) => p.trim()).filter(Boolean);
+  const found = new Set();
+  const inTitle = detectCollabs(rawTitle || base, collabs);
+  inTitle.collabs.forEach((c) => found.add(c));
+  const title = (inTitle.rest || rawTitle || base).toUpperCase();
+  const rest = [];
+  for (const seg of segments) {
+    const d = detectCollabs(seg, collabs);
+    d.collabs.forEach((c) => found.add(c));
+    if (d.rest) rest.push(d.collabs.length ? d.rest : seg);
+  }
   let bpm = null;
   let key = null;
   const tags = [];
@@ -36,7 +47,8 @@ export function parseBeatFilename(filename) {
       tags.push(part.toUpperCase().replace(/^HIPHOP$/, 'HIP-HOP'));
     }
   }
-  return { title, slug: slugify(title), bpm, key, tags };
+  // slug calculé sur le titre d'origine : l'adresse de la prod ne change pas si la collab est détectée après coup
+  return { title, slug: slugify((rawTitle || base).toUpperCase()), bpm, key, tags, collabs: [...found] };
 }
 
 async function listEntries() {
@@ -116,6 +128,7 @@ export async function getBeats({ includeSold = false } = {}) {
         ...b,
         exclusivePrice: o.exclusivePrice || exclusiveDefault?.price || null,
         sold: !!o.sold || !!soldOnline[b.slug],
+        collabs: Array.isArray(o.collabs) ? o.collabs : b.collabs, // config/beats.json peut corriger la détection
         featured: !!o.featured,
         deliveryLink: o.deliveryLink || null,
         deliveryLinkExpires: o.deliveryLinkExpires || null,
@@ -135,6 +148,7 @@ export function publicBeat(b) {
     bpm: b.bpm,
     key: b.key,
     tags: b.tags,
+    collabs: b.collabs || [],
     featured: b.featured,
     exclusivePrice: b.exclusivePrice,
     cover: b.coverRef ? `/api/cover/${b.slug}` : null,

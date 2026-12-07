@@ -8,7 +8,8 @@ import * as store from './store.js';
 import { getPeaks, cachedPeaks } from './peaks.js';
 import { presignedUpload, deleteBlob, BEATS_PREFIX } from './blob.js';
 import { sendMail, mailReady } from './mailer.js';
-import { producerNotification, clientAck, clientLink, clientOffers, clientDelivery, loginLink, esc, USAGES } from './emails.js';
+import { producerNotification, clientAck, clientLink, clientOffers, clientDelivery, loginLink, producerStudio, clientStudioAck, esc, USAGES } from './emails.js';
+import { studioPrice } from '../shared/studio.js';
 import { createCheckout, fulfill, handleWebhook, publicOrder, paymentsEnabled, buyable, priceFor, priceCart, MAX_ITEMS } from './payments.js';
 import { authReady, loginToken, sessionToken, emailFromLogin, requireUser } from './accounts.js';
 
@@ -142,6 +143,49 @@ app.post('/api/requests', wrap(async (req, res) => {
 }));
 
 // ----------------------------------------------------------------------------
+// Mix & mastering : demande (devis + pistes), le paiement se cale ensuite par e-mail
+// ----------------------------------------------------------------------------
+app.post('/api/studio', wrap(async (req, res) => {
+  const b = req.body || {};
+  if (b.website) return res.json({ ok: true });
+  const email = clean(b.email, 160).toLowerCase();
+  if (!EMAIL_RE.test(email)) return res.status(400).json({ error: 'Adresse e-mail invalide.' });
+  if (!b.consent) return res.status(400).json({ error: 'Merci de cocher la case de consentement.' });
+  const filesLink = clean(b.filesLink, 500);
+  if (filesLink && !/^https?:\/\/\S+$/i.test(filesLink)) return res.status(400).json({ error: 'Le lien vers tes pistes doit commencer par https://' });
+  const beat = b.beat ? await findBeat(clean(b.beat, 120)) : null; // les prods vendues en exclu comptent aussi
+  const price = studioPrice(site.studio, b.offer, !!beat);
+  if (!price) return res.status(400).json({ error: 'Choisis une formule.' });
+  if (rateLimited(req.ip, 'studio', 6)) return res.status(429).json({ error: 'Trop de demandes, réessaie dans une heure.' });
+
+  const record = {
+    id: randomUUID(),
+    createdAt: new Date().toISOString(),
+    offer: price.offer.id,
+    offerName: price.offer.name,
+    base: price.base,
+    pct: price.pct,
+    total: price.total,
+    beat: beat?.slug || null,
+    beatTitle: beat?.title || '',
+    email,
+    name: clean(b.name, 80),
+    artist: clean(b.artist, 80),
+    filesLink,
+    message: clean(b.message, 1500),
+    status: 'new',
+  };
+  await store.update((d) => {
+    d.studio.unshift(record);
+  });
+  res.json({ ok: true, total: record.total });
+
+  const jobs = [sendMail({ to: email, ...clientStudioAck(record) })];
+  if (config.producerEmail) jobs.push(sendMail({ to: config.producerEmail, ...producerStudio(record) }));
+  for (const r of await Promise.allSettled(jobs)) if (r.status === 'rejected') console.error('[mail] échec :', r.reason?.message || r.reason);
+}));
+
+// ----------------------------------------------------------------------------
 // Paiement en ligne (Stripe Checkout)
 // ----------------------------------------------------------------------------
 const originOf = (req) => (process.env.VERCEL ? config.siteUrl : `${req.protocol}://${req.get('host')}`);
@@ -267,7 +311,7 @@ admin.get('/requests', wrap(async (req, res) => {
 
 admin.get('/beats', wrap(async (req, res) => {
   const beats = await getBeats({ includeSold: true });
-  res.json(beats.map((b) => ({ ...publicBeat(b), sold: b.sold })));
+  res.json(beats.map((b) => ({ ...publicBeat(b), sold: b.sold, file: decodeURIComponent(String(b.audioRef || '').split(/[\\/]/).pop().split('?')[0]) })));
 }));
 
 // ---- Publication depuis BeatPilot (stockage Vercel Blob) ----
@@ -361,6 +405,22 @@ admin.post('/requests/:id/status', wrap(async (req, res) => {
 }));
 
 // ---- Ventes en ligne ----
+admin.get('/studio', wrap(async (req, res) => {
+  res.json((await store.read()).studio);
+}));
+
+admin.put('/studio/:id', wrap(async (req, res) => {
+  const status = ['new', 'in_progress', 'done', 'cancelled'].includes(req.body?.status) ? req.body.status : null;
+  if (!status) return res.status(400).json({ error: 'Statut inconnu.' });
+  const r = await store.update((d) => {
+    const x = d.studio.find((s) => s.id === req.params.id);
+    if (x) x.status = status;
+    return x;
+  });
+  if (!r) return res.status(404).json({ error: 'Demande introuvable.' });
+  res.json(r);
+}));
+
 admin.get('/orders', wrap(async (req, res) => {
   const db = await store.read();
   res.json({ orders: db.orders, sold: db.sold });

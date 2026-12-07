@@ -6,6 +6,7 @@ import { fmtTime } from '../lib/format.js'
 import { buyable, priceFor, euros } from '../lib/price.js'
 import { cart, useCart } from '../lib/cart.js'
 import { offerLabel } from '../../../shared/offer.js'
+import { creditFor } from '../../../shared/collabs.js'
 import Cover from '../components/Cover.jsx'
 import Waveform from '../components/Waveform.jsx'
 import FavButton from '../components/FavButton.jsx'
@@ -72,6 +73,7 @@ export default function Prod({ slug, cfg, beats, onRequest, onBuy }) {
         <div className={styles.info}>
           <span className="eyebrow">{beat.featured ? 'Nouveauté' : 'Prod originale'}</span>
           <h1 className={`display ${styles.title}`}>{beat.title}</h1>
+          {beat.collabs?.length > 0 && <p className={styles.collab}>{creditFor(cfg?.site?.creditLine || 'Prod.', beat.collabs)}</p>}
           <dl className={styles.facts}>
             <div><dt>BPM</dt><dd>{beat.bpm || '–'}</dd></div>
             <div><dt>Tonalité</dt><dd>{beat.key || '–'}</dd></div>

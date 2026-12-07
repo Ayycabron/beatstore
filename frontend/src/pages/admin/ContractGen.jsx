@@ -43,7 +43,7 @@ export default function ContractGen({ cfg, status, beats, prefill }) {
 
   const beat = beats.find((b) => b.title === f.beat)
   const defaultPrice = license?.exclusive ? beat?.exclusivePrice || license.price : license?.price
-  const fields = useMemo(() => ({ ...f, price: f.price || defaultPrice }), [f, defaultPrice])
+  const fields = useMemo(() => ({ ...f, price: f.price || defaultPrice, collabs: beat?.collabs || [] }), [f, defaultPrice, beat])
   const md = useMemo(() => (license ? renderContract(license, fields, site) : ''), [license, fields, site])
   const html = useMemo(() => marked.parse(md), [md])
   if (!license) return null

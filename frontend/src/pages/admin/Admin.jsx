@@ -3,6 +3,7 @@ import { api } from '../../lib/api.js'
 import RequestCard from './RequestCard.jsx'
 import ContractGen from './ContractGen.jsx'
 import Sales from './Sales.jsx'
+import Cover from '../../components/Cover.jsx'
 import { STATUS, fmtDate, storage } from './shared.js'
 import { euros } from '../../lib/price.js'
 import s from './admin.module.css'
@@ -15,6 +16,7 @@ export default function Admin({ cfg }) {
   const [data, setData] = useState({ requests: [], links: {} })
   const [beats, setBeats] = useState([])
   const [orders, setOrders] = useState([])
+  const [studio, setStudio] = useState([])
   const [error, setError] = useState('')
   const [tab, setTab] = useState('requests')
   const [filter, setFilter] = useState('open')
@@ -25,13 +27,14 @@ export default function Admin({ cfg }) {
   const load = useCallback(async () => {
     if (!token) return
     try {
-      const [st, d, b, o] = await Promise.all([
+      const [st, d, b, o, sr] = await Promise.all([
         api('/api/admin/status', { token }),
         api('/api/admin/requests', { token }),
         api('/api/admin/beats', { token }),
         api('/api/admin/orders', { token }),
+        api('/api/admin/studio', { token }).catch(() => []),
       ])
-      setStatus(st); setData(d); setBeats(b); setOrders(o.orders); setError('')
+      setStatus(st); setData(d); setBeats(b); setOrders(o.orders); setStudio(sr); setError('')
     } catch (e) {
       if (e.status === 401) logout()
       setError(e.message)
@@ -80,7 +83,7 @@ export default function Admin({ cfg }) {
       {error && <div className={`${s.alert} ${s.alertError}`}>{error}</div>}
 
       <div className={`${s.tabs} no-print`} role="tablist">
-        {[['requests', `Demandes`, counts.new], ['sales', 'Ventes', new Set(orders.filter((o) => o.status === 'paid').map((o) => o.sessionId)).size], ['contract', 'Contrat', null], ['links', 'Liens auto', Object.keys(data.links).length]].map(([k, label, n]) => (
+        {[['requests', `Demandes`, counts.new], ['sales', 'Ventes', new Set(orders.filter((o) => o.status === 'paid').map((o) => o.sessionId)).size], ['studio', 'Mix', studio.filter((x) => x.status === 'new').length], ['beats', 'Prods', null], ['contract', 'Contrat', null], ['links', 'Liens auto', Object.keys(data.links).length]].map(([k, label, n]) => (
           <button key={k} role="tab" aria-selected={tab === k} className={s.tab} onClick={() => setTab(k)}>
             {label}{n ? <span className={s.badge}>{n}</span> : null}
           </button>
@@ -111,6 +114,45 @@ export default function Admin({ cfg }) {
       )}
 
       {tab === 'sales' && <Sales orders={orders} token={token} status={status} onChange={load} />}
+
+      {tab === 'studio' && (
+        <div className={s.list}>
+          {studio.map((x) => (
+            <div key={x.id} className={s.card}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap', alignItems: 'baseline' }}>
+                <b style={{ textTransform: 'uppercase' }}>{x.offerName} · {euros(x.total)}{x.pct ? ` (−${x.pct} %, sur « ${x.beatTitle} »)` : ''}</b>
+                <select className="input" style={{ width: 'auto', height: 36 }} value={x.status} onChange={async (e) => { await api(`/api/admin/studio/${x.id}`, { method: 'PUT', token, body: { status: e.target.value } }); load() }}>
+                  {[['new', 'Nouvelle'], ['in_progress', 'En cours'], ['done', 'Livrée'], ['cancelled', 'Annulée']].map(([k, l]) => <option key={k} value={k}>{l}</option>)}
+                </select>
+              </div>
+              <div className={s.meta}>{[x.name, x.artist && `« ${x.artist} »`].filter(Boolean).join(' ')} · <a href={`mailto:${x.email}?subject=${encodeURIComponent(x.offerName)}`}>{x.email}</a> · {fmtDate(x.createdAt)}</div>
+              {x.filesLink && <div className={s.meta}>Pistes : <a href={x.filesLink} target="_blank" rel="noreferrer">{x.filesLink}</a></div>}
+              {x.message && <p className={s.msg}>{x.message}</p>}
+            </div>
+          ))}
+          {!studio.length && <div className={s.empty}>Aucune demande de mix ou mastering.</div>}
+        </div>
+      )}
+
+      {tab === 'beats' && (
+        <div className={s.list}>
+          <p className="muted" style={{ margin: '0 0 8px' }}>
+            Collabs détectées dans le nom des fichiers (liste dans <code>config/collabs.json</code>, ex. « TITRE x KANDY_140bpm_Am_TRAP.mp3 »). Pour corriger une prod : <code>"collabs": ["Achille"]</code> dans <code>config/beats.json</code>.
+          </p>
+          {beats.map((b) => (
+            <div key={b.slug} className={s.card} style={{ display: 'flex', alignItems: 'center', gap: 14, flexWrap: 'wrap', opacity: b.sold ? 0.5 : 1 }}>
+              <Cover beat={b} size={44} />
+              <div style={{ minWidth: 0, flex: 1 }}>
+                <b style={{ textTransform: 'uppercase' }}>{b.title}</b>
+                <div className={s.meta}>{[b.bpm && `${b.bpm} BPM`, b.key, ...b.tags].filter(Boolean).join(' · ')}{b.sold ? ' · vendue en exclu' : ''}</div>
+                <div className={s.meta}>{b.file}</div>
+              </div>
+              {b.collabs?.length ? <span className="pill">Collab {b.collabs.join(' × ')}</span> : <span className={s.meta}>Solo</span>}
+            </div>
+          ))}
+          {!beats.length && <div className={s.empty}>Aucune prod.</div>}
+        </div>
+      )}
 
       {tab === 'contract' && <ContractGen cfg={cfg} status={status} beats={beats} prefill={prefill} />}
 

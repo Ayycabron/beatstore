@@ -39,6 +39,7 @@ export default function RequestCard({ r, token, usages, beat, autoLink, onChange
         <div className={s.reqTitle}>
           <div className={s.reqLine}>
             <b>{r.beatTitle}</b>
+            {beat?.collabs?.length > 0 && <span className={s.meta}>collab {beat.collabs.join(', ')}</span>}
             <span className={`${s.status} ${s[r.status]}`}>{STATUS[r.status]}</span>
           </div>
           <div className={s.meta}>

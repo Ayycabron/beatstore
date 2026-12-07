@@ -7,10 +7,7 @@
   "creditLine": "Prod. Théo Hamel",
   "showPricesOnSite": true,
   "replyDelay": "24 h",
-  "offer": {
-    "buy": 2,
-    "free": 1
-  },
+  "offer": { "buy": 2, "free": 1 },
   "legal": {
     "legalName": "Théo HAMEL",
     "mediator": "",
@@ -22,5 +19,26 @@
   "spotify": {
     "title": "Sortis sur Spotify",
     "tracks": []
+  },
+  "studio": {
+    "title": "Mix & mastering",
+    "pitch": "Envoie tes pistes, je te rends un son prêt à sortir.",
+    "services": [
+      {
+        "id": "mix",
+        "name": "Mix",
+        "price": 70,
+        "pitch": "Voix et prod équilibrées, effets, un mix propre prêt pour le master."
+      },
+      {
+        "id": "master",
+        "name": "Mastering",
+        "price": 30,
+        "pitch": "Le volume et le rendu d'un son pro, sur toutes les plateformes."
+      }
+    ],
+    "prodDiscount": 50,
+    "photo": "",
+    "gear": []
   }
 }

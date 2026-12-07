@@ -16,6 +16,7 @@ export default function Header({ site, payments }) {
   const nav = [
     ['/#catalogue', 'Catalogue', path === '/'],
     ['/licences', 'Licences', path === '/licences'],
+    ...(site?.studio ? [['/mix-mastering', <><span className={styles.long}>Mix & master</span><span className={styles.short}>Mix</span></>, path === '/mix-mastering']] : []),
   ]
   return (
     <header className={`${styles.header} no-print`}>

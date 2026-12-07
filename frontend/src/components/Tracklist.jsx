@@ -32,7 +32,7 @@ export default function Tracklist({ beats, onRequest, onBuy }) {
     const words = query.toLowerCase().split(/\s+/).filter(Boolean)
     return beats
       .filter((b) => !tag || b.tags.includes(tag))
-      .filter((b) => words.every((w) => [b.title, b.key, b.bpm, ...b.tags].join(' ').toLowerCase().includes(w)))
+      .filter((b) => words.every((w) => [b.title, b.key, b.bpm, ...b.tags, ...(b.collabs || [])].join(' ').toLowerCase().includes(w)))
       .sort(SORTS[sort][1])
   }, [beats, query, tag, sort])
 
@@ -103,6 +103,7 @@ const Row = memo(function Row({ beat, index, onRequest, onBuy }) {
           {beat.featured && <span className="pill">New</span>}
         </div>
         <div className={styles.tags}>
+          {beat.collabs?.length > 0 && <span className={styles.collab}>× {beat.collabs.join(' × ')}</span>}
           {beat.tags.map((t) => <span key={t}>{t}</span>)}
           <span className={styles.mobileMeta}>{[beat.bpm && `${beat.bpm} BPM`, beat.key].filter(Boolean).join(' · ')}</span>
         </div>

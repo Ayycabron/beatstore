@@ -67,7 +67,7 @@ function Order({ group, token, onChange }) {
         {group.map((x) => (
           <li key={x.id} style={{ display: 'flex', gap: 10, alignItems: 'baseline', flexWrap: 'wrap', padding: '6px 0', borderTop: '1px solid var(--line)', opacity: x.status === 'refunded' ? 0.5 : 1 }}>
             <b style={{ textTransform: 'uppercase' }}>{x.beatTitle}</b>
-            <span className={s.meta}>{x.licenseName} · {x.free ? 'offerte' : euros(x.amount)} · <a href={`/commande/${x.id}?k=${x.key}`} target="_blank" rel="noreferrer">contrat ↗</a></span>
+            <span className={s.meta}>{x.collabs?.length ? `collab ${x.collabs.join(', ')} · ` : ''}{x.licenseName} · {x.free ? 'offerte' : euros(x.amount)} · <a href={`/commande/${x.id}?k=${x.key}`} target="_blank" rel="noreferrer">contrat ↗</a></span>
             {x.status === 'refunded'
               ? <span className={s.meta}>remboursée</span>
               : <button type="button" className="btn btn-sm btn-ghost" style={{ marginLeft: 'auto' }} disabled={busy} onClick={() => confirm(`Marquer « ${x.beatTitle} » remboursée ? (le remboursement se fait dans Stripe ; une exclu revient au catalogue)`) && run(x.id, 'status', { status: 'refunded' })}>Remboursée</button>}

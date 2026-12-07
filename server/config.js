@@ -18,6 +18,15 @@ export function beatOverrides() {
   }
 }
 
+// Collaborateurs (détection auto dans le nom des fichiers), relu à chaque appel comme beats.json
+export function collabList() {
+  try {
+    return readJson('config/collabs.json').collabs || [];
+  } catch {
+    return [];
+  }
+}
+
 const env = process.env;
 
 export const config = {
