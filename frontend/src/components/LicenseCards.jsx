@@ -17,7 +17,7 @@ export function licenseFeatures(l) {
   return [
     [n(x.streams, 'streams'), true],
     [x.videos === null ? 'Clips illimités' : `${x.videos} clip${x.videos > 1 ? 's' : ''} vidéo`, true],
-    [x.sales === null ? 'Ventes illimitées' : `${fmtCompact(x.sales)} ventes physiques`, true],
+    x.sales === 0 ? ['Ventes physiques (exclu seulement)', false] : [x.sales === null ? 'Ventes physiques illimitées' : `${fmtCompact(x.sales)} ventes physiques`, true],
     ['Radio & TV', x.radio],
     ['Pistes séparées (stems)', x.stems],
     ...(l.exclusive ? [['Synchro & Content ID', true], ['Retirée du catalogue', true]] : []),

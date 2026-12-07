@@ -29,7 +29,7 @@ export function rightsRows(license) {
     ['Streams audio (toutes plateformes cumulées)', limitLabel(l.streams)],
     ['Clips vidéo', limitLabel(l.videos)],
     ['Vues vidéo cumulées', limitLabel(l.videoViews)],
-    ['Ventes physiques et téléchargements payants', limitLabel(l.sales, 'exemplaires')],
+    ['Ventes physiques et téléchargements payants', l.sales === 0 ? 'Non (réservé à l\'Exclusivité)' : limitLabel(l.sales, 'exemplaires')],
     ['Diffusion radio / TV', limitLabel(l.radio)],
     ['Concerts et showcases, y compris payants', limitLabel(l.live)],
     ['Pistes séparées (stems)', limitLabel(l.stems)],

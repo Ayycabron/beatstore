@@ -1,4 +1,4 @@
-.dock { position: fixed; left: 0; right: 0; bottom: 0; z-index: 60; background: var(--bg); border-top: 1px solid var(--line-strong); animation: rise 0.35s var(--ease); }
+.dock { position: fixed; left: 0; right: 0; bottom: 0; z-index: 60; background: var(--bg); border-top: var(--bw) solid var(--line-strong); animation: rise 0.35s var(--ease); }
 @keyframes rise { from { transform: translateY(100%); } }
 .panel {
   position: relative; max-width: var(--container); margin: 0 auto; padding: 12px var(--gutter);
@@ -6,28 +6,28 @@
 }
 .track { min-width: 0; display: flex; align-items: center; gap: 12px; }
 .info { min-width: 0; display: flex; flex-direction: column; line-height: 1.25; }
-.info b { font-family: var(--font-display); font-weight: 800; font-variation-settings: 'wdth' 112; text-transform: uppercase; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.info span { font-family: var(--font-mono); font-size: 11px; color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.info b { font-family: var(--font-display); font-weight: 900; text-transform: uppercase; font-size: 20px; line-height: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.info span { font-family: var(--font-mono); font-weight: 600; font-size: 15.5px; color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .info b a { color: inherit; text-decoration: none; }
 .info b a:hover { color: var(--accent-soft); }
 
 .controls { display: flex; align-items: center; gap: 2px; }
 .icon { width: 40px; height: 40px; border: 0; display: grid; place-items: center; background: none; color: var(--text-2); transition: color 0.15s; }
 .icon:hover { color: var(--text); }
-.play { position: relative; width: 44px; height: 44px; border: 1px solid var(--accent); display: grid; place-items: center; background: var(--accent); color: #fff; transition: background-color 0.15s, color 0.15s; }
-.play:hover { background: transparent; color: var(--accent-soft); }
+.play { composes: cut from global; --bc: var(--accent); --fill: var(--accent); --cut: 10px; position: relative; width: 46px; height: 46px; display: grid; place-items: center; color: #fff; transition: background-color 0.15s, color 0.15s; }
+.play:hover { --fill: transparent; color: var(--accent-soft); }
 .loading::after { content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: var(--bg); animation: load 0.9s linear infinite; transform-origin: left; }
 @keyframes load { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 
 .timeline { display: flex; align-items: center; gap: 12px; min-width: 0; }
-.time { color: var(--text-3); font-size: 11.5px; min-width: 34px; }
+.time { color: var(--text-3); font-size: 13px; min-width: 34px; }
 .timeline .time:last-child { text-align: right; }
 
 .end { display: flex; align-items: center; gap: 8px; }
 .volume { display: flex; align-items: center; gap: 4px; color: var(--text-2); }
 .volume .vbtn { width: 32px; height: 32px; display: grid; place-items: center; border: 0; background: none; color: inherit; }
 .volume input {
-  -webkit-appearance: none; appearance: none; width: 80px; height: 2px; cursor: pointer;
+  -webkit-appearance: none; appearance: none; width: 80px; height: 3px; cursor: pointer;
   background: linear-gradient(90deg, var(--accent-soft) var(--v), var(--line-strong) var(--v));
 }
 .volume input::-webkit-slider-thumb { -webkit-appearance: none; width: 10px; height: 10px; background: var(--text); border: 0; }
@@ -41,6 +41,6 @@
   .controls .icon:first-child { display: none; }
   .ctaLabel { display: none; }
   .end :global(.btn) { width: 42px; padding: 0; height: 42px; }
-  .mobileBar { display: block; position: absolute; left: 0; right: 0; top: -1px; height: 2px; background: transparent; }
+  .mobileBar { display: block; position: absolute; left: 0; right: 0; top: calc(-1 * var(--bw)); height: var(--bw); background: transparent; }
   .mobileBar i { display: block; height: 100%; background: var(--accent); transform-origin: left; }
 }

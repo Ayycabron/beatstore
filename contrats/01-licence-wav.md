@@ -50,7 +50,7 @@ Ces droits s'exercent dans les limites suivantes :
 | Streams audio (toutes plateformes cumulées) | 100 000 |
 | Clips vidéo | 1 |
 | Vues vidéo cumulées | 100 000 |
-| Ventes physiques et téléchargements payants | 2 000 exemplaires |
+| Ventes physiques et téléchargements payants | Non (réservé à l'Exclusivité) |
 | Diffusion radio / TV | Non |
 | Concerts et showcases, y compris payants | Oui |
 | Pistes séparées (stems) | Non |

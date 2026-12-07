@@ -1,11 +1,11 @@
 .toast {
   position: fixed; z-index: 60; right: 16px; bottom: calc(var(--dock-space) + 16px); max-width: calc(100vw - 32px);
   display: flex; align-items: center; gap: 12px; padding: 10px 10px 10px 16px;
-  background: var(--bg-raised); border: 1px solid var(--accent); font-size: 13.5px; color: var(--text-2);
+  composes: cut from global; --bc: var(--accent); --fill: var(--bg-raised); font-size: 13.5px; color: var(--text-2);
   animation: up 0.3s var(--ease);
 }
 .toast > svg { color: var(--accent-soft); flex-shrink: 0; }
-.toast b { color: var(--text); text-transform: uppercase; }
+.toast b { color: var(--text); font-family: var(--font-display); font-weight: 800; font-size: 16px; text-transform: uppercase; }
 .x { border: 0; background: none; color: var(--text-3); width: 28px; height: 28px; display: grid; place-items: center; cursor: pointer; }
 @keyframes up { from { opacity: 0; transform: translateY(8px); } }
 @media (max-width: 560px) { .toast { left: 16px; right: 16px; } .toast span { flex: 1; } }

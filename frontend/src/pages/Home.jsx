@@ -5,6 +5,12 @@ import Profile from '../components/Profile.jsx'
 import Reveal from '../components/Reveal.jsx'
 import styles from './Home.module.css'
 
+// Lien Spotify (titre, album, playlist) → lecteur intégré officiel. Aucune clé API nécessaire.
+function spotifyEmbed(url) {
+  const m = String(url).match(/open\.spotify\.com\/(?:intl-[a-z]+\/)?(track|album|playlist|artist)\/([A-Za-z0-9]+)/)
+  return m ? { type: m[1], src: `https://open.spotify.com/embed/${m[1]}/${m[2]}?theme=0` } : null
+}
+
 export default function Home({ cfg, beats, onRequest, onBuy }) {
   const site = cfg?.site || {}
   const lic = cfg?.licenses
@@ -13,6 +19,7 @@ export default function Home({ cfg, beats, onRequest, onBuy }) {
   const exclu = lic?.licenses.find((l) => l.exclusive)
   const excluLabel = exclu?.priceLabel?.replace(' à ', '–')
   const count = beats?.length ?? 0
+  const placements = (site.spotify?.tracks || []).map(spotifyEmbed).filter(Boolean)
 
   const steps = [
     ['Écoute', 'Tout le catalogue, en entier, sans compte.'],
@@ -60,6 +67,28 @@ export default function Home({ cfg, beats, onRequest, onBuy }) {
         </div>
         {beats ? <Tracklist beats={beats} onRequest={onRequest} onBuy={onBuy} /> : <div className={styles.listSkeleton} />}
       </section>
+
+      {/* ------------------------------------------------ Sons sur Spotify */}
+      {placements.length > 0 && (
+        <section id="spotify" className={`container ${styles.section}`}>
+          <div className={styles.sectionHead}>
+            <h2 className={`display ${styles.h2}`}>{site.spotify.title || 'Sortis sur Spotify'}</h2>
+            <span className={styles.count}>({String(placements.length).padStart(2, '0')})</span>
+          </div>
+          <div className={styles.spotify}>
+            {placements.map((e) => (
+              <iframe
+                key={e.src}
+                src={e.src}
+                className={e.type === 'track' ? styles.embedTrack : styles.embedList}
+                title="Lecteur Spotify"
+                loading="lazy"
+                allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+              />
+            ))}
+          </div>
+        </section>
+      )}
 
       {/* ------------------------------------------------- Comment ça marche */}
       <section className={`container ${styles.section}`}>

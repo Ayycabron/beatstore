@@ -16,13 +16,13 @@ Un site simple : on **écoute** les prods (pas de téléchargement), on laisse s
 
 Tout est en WAV, aucun MP3 vendu. Prix et plafonds dans `config/licenses.json` (le site, les e-mails et les contrats suivent automatiquement).
 
-| Licence | Prix | Streams | Clips | Ventes | Radio | Stems |
+| Licence | Prix | Streams | Clips | Ventes physiques | Radio | Stems |
 |---|---|---|---|---|---|---|
-| WAV Standard | 50 € | 100 000 | 1 | 2 000 | non | non |
-| WAV Premium | 80 € | 500 000 | 3 | 10 000 | oui | non |
-| Trackout | 120 € | 1 000 000 | illimités | 50 000 | oui | oui |
-| Illimitée | 180 € | illimités | illimités | illimitées | oui | oui |
-| Exclusivité | 250 à 400 € | tout illimité + synchro + Content ID, prod retirée | | | | |
+| WAV Standard | 50 € | 100 000 | 1 | non | non | non |
+| WAV Premium | 80 € | 500 000 | 3 | non | oui | non |
+| Trackout | 120 € | 1 000 000 | illimités | non | oui | oui |
+| Pro | 180 € | 3 000 000 | illimités | non | oui | oui |
+| Exclusivité | 250 à 400 € | tout illimité (ventes physiques incluses) + synchro + Content ID, prod retirée | | | | |
 | Synchro & contenus | dès 120 € (devis) | pub, film, YouTube, podcast, jeu (sans voix) | | | | |
 
 Contrats vierges : `contrats/*.md` et `contrats/pdf/*.pdf` (régénérer avec `npm run contrats` après une modif des licences). Le texte complet est aussi visible publiquement sur `/licences`.
@@ -70,6 +70,16 @@ Le plan gratuit de Render met le site en veille après 15 min sans visite (premi
 
 - `config/site.json` : nom, accroche, crédit (« Prod. Théo Hamel »), Instagram, adresse et SIRET pour les contrats, mention TVA (laisse « TVA non applicable, art. 293 B du CGI » seulement si tu es en micro-entreprise en franchise de TVA).
 - `PAYMENT_INFO` dans `.env` : comment on te paie (affiché dans l'e-mail des licences).
+
+### Sons sortis sur Spotify (page d'accueil)
+
+Dans `config/site.json`, colle les liens « Partager → Copier le lien » de Spotify :
+
+```json
+"spotify": { "title": "Sortis sur Spotify", "tracks": ["https://open.spotify.com/track/…", "https://open.spotify.com/playlist/…"] }
+```
+
+Titres, albums, playlists et pages artiste acceptés (lecteur officiel Spotify, sans clé API). Liste vide = section masquée.
 
 ## Structure
 

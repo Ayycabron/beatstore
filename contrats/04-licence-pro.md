@@ -1,5 +1,5 @@
 # CONTRAT DE LICENCE NON EXCLUSIVE D'EXPLOITATION
-## Licence « Illimitée » : prod « ____________________ »
+## Licence « Pro » : prod « ____________________ »
 
 **Entre les soussignés :**
 
@@ -48,10 +48,10 @@ Ces droits s'exercent dans les limites suivantes :
 
 | Droit | Ce que la licence autorise |
 |---|---|
-| Streams audio (toutes plateformes cumulées) | Illimité |
+| Streams audio (toutes plateformes cumulées) | 3 000 000 |
 | Clips vidéo | Illimité |
-| Vues vidéo cumulées | Illimité |
-| Ventes physiques et téléchargements payants | Illimité |
+| Vues vidéo cumulées | 3 000 000 |
+| Ventes physiques et téléchargements payants | Non (réservé à l'Exclusivité) |
 | Diffusion radio / TV | Oui |
 | Concerts et showcases, y compris payants | Oui |
 | Pistes séparées (stems) | Oui |
