@@ -127,6 +127,11 @@ export default function Home({ cfg, beats, onRequest, onBuy }) {
             <Link to="/mix-mastering" className={styles.headLink}>Le studio →</Link>
           </div>
           <StudioOffers studio={site.studio} />
+          {site.studio.gear?.length > 0 && (
+            <dl className={styles.gearLine}>
+              {site.studio.gear.filter((g) => g.items?.length).map((g) => <div key={g.category}><dt>{g.category}</dt><dd>{g.items.join(' · ')}</dd></div>)}
+            </dl>
+          )}
           <div className={styles.studioFoot}>
             {site.studio.prodDiscount > 0 && <p><b>−{site.studio.prodDiscount} %</b> si ton son est fait sur une de mes prods.</p>}
             <Link to="/mix-mastering#envoyer" className="btn btn-primary btn-lg">Envoyer mon son →</Link>

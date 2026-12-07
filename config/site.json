@@ -40,6 +40,10 @@
     "packPrice": 100,
     "prodDiscount": 50,
     "photo": "",
-    "gear": []
+    "gear": [
+      { "category": "Carte son", "items": ["RME Fireface UC"] },
+      { "category": "Écoute", "items": ["Eve Audio SC4070"] },
+      { "category": "Plugins", "items": ["Tous les plugins pro de mix et mastering"] }
+    ]
   }
 }
