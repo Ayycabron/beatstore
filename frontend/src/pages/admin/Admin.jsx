@@ -10,6 +10,25 @@ import s from './admin.module.css'
 
 const FILTERS = [['open', 'À traiter'], ['new', STATUS.new], ['link_sent', STATUS.link_sent], ['offers_sent', STATUS.offers_sent], ['sold', 'Vendues'], ['all', 'Tout']]
 
+function MailTest({ token }) {
+  const [state, setState] = useState({ busy: false, msg: '' })
+  const run = async () => {
+    setState({ busy: true, msg: '' })
+    try {
+      const r = await api('/api/admin/mail-test', { method: 'POST', token })
+      setState({ busy: false, msg: `E-mail de test envoyé à ${r.to}. Vérifie ta boîte (et les spams).` })
+    } catch (e) {
+      setState({ busy: false, msg: e.message })
+    }
+  }
+  return (
+    <div className={s.alert} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}>
+      <span>{state.msg || 'E-mails configurés.'}</span>
+      <button className="btn btn-sm" disabled={state.busy} onClick={run}>{state.busy ? 'Envoi…' : 'Envoyer un e-mail de test'}</button>
+    </div>
+  )
+}
+
 export default function Admin({ cfg }) {
   const [token, setToken] = useState(storage.get('bs_admin'))
   const [status, setStatus] = useState(null)
@@ -76,6 +95,7 @@ export default function Admin({ cfg }) {
       {status && (
         <div className="no-print">
           {!status.mailReady && <div className={s.alert}>SMTP non configuré : les e-mails ne partent pas (ils s'affichent dans les logs du serveur).</div>}
+          {status.mailReady && <MailTest token={token} />}
           {!status.producerEmail && <div className={s.alert}>PRODUCER_EMAIL non défini : tu ne reçois pas les notifications de demande.</div>}
           {status.storageBackend === 'local' && <div className={s.alert}>Demandes stockées sur le disque du serveur : sur un hébergeur gratuit elles peuvent disparaître au redéploiement. Configure Dropbox pour les garder.</div>}
         </div>

@@ -7,7 +7,7 @@ import { getBeats, findBeat, publicBeat, pipeFile, invalidateBeats } from './bea
 import * as store from './store.js';
 import { getPeaks, cachedPeaks } from './peaks.js';
 import { presignedUpload, deleteBlob, BEATS_PREFIX } from './blob.js';
-import { sendMail, mailReady } from './mailer.js';
+import { sendMail, mailReady, testMail } from './mailer.js';
 import { producerNotification, clientAck, clientLink, clientOffers, clientDelivery, loginLink, producerStudio, clientStudioAck, esc, USAGES } from './emails.js';
 import { studioPrice } from '../shared/studio.js';
 import { createCheckout, fulfill, handleWebhook, publicOrder, paymentsEnabled, buyable, priceFor, priceCart, MAX_ITEMS } from './payments.js';
@@ -405,6 +405,12 @@ admin.post('/requests/:id/status', wrap(async (req, res) => {
 }));
 
 // ---- Ventes en ligne ----
+admin.post('/mail-test', wrap(async (req, res) => {
+  const to = config.producerEmail || config.smtp.user;
+  await testMail(to);
+  res.json({ ok: true, to: to.replace(/^(.).*(@.*)$/, '$1…$2') });
+}));
+
 admin.get('/studio', wrap(async (req, res) => {
   res.json((await store.read()).studio);
 }));

@@ -57,7 +57,8 @@ export const config = {
     host: env.SMTP_HOST || '',
     port: Number(env.SMTP_PORT) || 465,
     user: env.SMTP_USER || '',
-    pass: env.SMTP_PASS || '',
+    // Gmail affiche le mot de passe d'application avec des espaces : on les retire
+    pass: /gmail\.com$/i.test(env.SMTP_HOST || '') ? (env.SMTP_PASS || '').replace(/\s+/g, '') : env.SMTP_PASS || '',
     from: env.MAIL_FROM || env.SMTP_USER || '',
   },
 };
