@@ -18,7 +18,7 @@ function layout(inner) {
   return `<!doctype html><html><body style="margin:0;background:#f4f3f8;font-family:Arial,Helvetica,sans-serif;color:#17151f">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:24px 12px">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border-radius:0;overflow:hidden">
-<tr><td style="background:#1a0f1f;padding:20px 28px;color:#f5eee6;font-size:18px;font-weight:bold">${esc(site.emailHeader || 'Prods')}${site.instagram ? ` <span style="color:#ff5c8a;font-weight:normal;font-size:14px">${esc(instaHandle(site.instagram))}</span>` : ''}</td></tr>
+<tr><td style="background:#0a0a0a;padding:20px 28px;color:#f4f4f2;font-size:18px;font-weight:bold">${esc(site.emailHeader || 'Prods')}${site.instagram ? ` <span style="color:#b48cff;font-weight:normal;font-size:14px">${esc(instaHandle(site.instagram))}</span>` : ''}</td></tr>
 <tr><td style="padding:28px;font-size:15px;line-height:1.6">${inner}</td></tr>
 <tr><td style="padding:16px 28px;background:#faf9fc;color:#77738a;font-size:12px">${esc(site.producerName)} · <a href="${config.siteUrl}" style="color:#77738a">${esc(config.siteUrl.replace(/^https?:\/\//, ''))}</a></td></tr>
 </table></td></tr></table></body></html>`;
@@ -131,4 +131,73 @@ ${list
     config.paymentInfo ? ` Paiement : ${config.paymentInfo}.` : ''
   }\n\n${site.producerName}`;
   return { subject: `Licences pour « ${r.beatTitle} »`, html, text, replyTo: config.producerEmail || undefined };
+}
+
+// ----------------------------------------------------------------------------
+// Ventes en ligne (Stripe)
+// ----------------------------------------------------------------------------
+const euros = (n) => `${Number(n).toLocaleString('fr-FR', { minimumFractionDigits: 0, maximumFractionDigits: 2 })} €`;
+const orderUrl = (o) => `${config.siteUrl}/commande/${o.id}?k=${o.key}`;
+
+export function producerSale(o) {
+  const rows = [
+    ['Prod', o.beatTitle],
+    ['Licence', o.licenseName],
+    ['Montant', euros(o.amount)],
+    ['Nom', o.buyer.name],
+    ['Nom d\'artiste', o.buyer.artist],
+    ['E-mail', o.buyer.email],
+    ['Adresse', o.buyer.address],
+  ].filter(([, v]) => v);
+  const html = layout(`
+<p style="margin-top:0;font-size:18px"><b>💸 Vente : « ${esc(o.beatTitle)} » · ${esc(o.licenseName)}</b></p>
+<table cellpadding="6" style="border-collapse:collapse;font-size:14px">${rows
+    .map(([k, v]) => `<tr><td style="color:#77738a;vertical-align:top">${esc(k)}</td><td><b>${esc(v)}</b></td></tr>`)
+    .join('')}</table>
+${o.licenseId === 'exclusive' ? '<p><b>Exclu :</b> la prod est retirée du catalogue automatiquement.</p>' : ''}
+<p>👉 Envoie les fichiers (WeTransfer) depuis l'admin, onglet Ventes : le client reçoit le lien par e-mail.</p>
+<p>${button(`${config.siteUrl}/admin`, 'Ouvrir l\'admin')}</p>
+<p style="font-size:13px;color:#77738a">Commande ${esc(o.id)} · contrat : ${esc(orderUrl(o))}</p>`);
+  const text = `Vente : « ${o.beatTitle} » · ${o.licenseName}\n\n${rows.map(([k, v]) => `${k} : ${v}`).join('\n')}\n\nEnvoie les fichiers depuis ${config.siteUrl}/admin (onglet Ventes).`;
+  return { subject: `💸 Vente ${euros(o.amount)} : ${o.beatTitle} · ${o.licenseName}`, html, text, replyTo: o.buyer.email || undefined };
+}
+
+export function clientReceipt(o) {
+  const hi = firstName(o.buyer) ? `Salut ${esc(firstName(o.buyer))},` : 'Salut,';
+  const html = layout(`
+<p style="margin-top:0">${hi}</p>
+<p>Merci pour ton achat : <b>« ${esc(o.beatTitle)} »</b>, licence <b>${esc(o.licenseName)}</b> (${euros(o.amount)}).</p>
+<p>Ton contrat de licence est à ton nom. Garde ce lien, il te sert de preuve :</p>
+<p>${button(orderUrl(o), 'Voir mon contrat')}</p>
+<p>Je t'envoie les fichiers par WeTransfer, sur cette adresse, sous ${esc(site.replyDelay)} maximum. Pense à vérifier tes spams.</p>
+<p style="font-size:13px;color:#77738a">Commande ${esc(o.id)}. Tu peux répondre à cet e-mail pour toute question.</p>
+<p>${esc(site.producerName)}</p>`);
+  const text = `Merci pour ton achat : « ${o.beatTitle} », licence ${o.licenseName} (${euros(o.amount)}).\n\nTon contrat : ${orderUrl(o)}\n\nJe t'envoie les fichiers par WeTransfer sous ${site.replyDelay} maximum.\n\n${site.producerName}`;
+  return { subject: `✅ Achat confirmé : « ${o.beatTitle} » · ${o.licenseName}`, html, text, replyTo: config.producerEmail || undefined };
+}
+
+export function clientDelivery(o, url) {
+  const hi = firstName(o.buyer) ? `Salut ${esc(firstName(o.buyer))},` : 'Salut,';
+  const html = layout(`
+<p style="margin-top:0">${hi}</p>
+<p>Voici tes fichiers pour <b>« ${esc(o.beatTitle)} »</b> (licence ${esc(o.licenseName)}) :</p>
+<p>${button(url, 'Télécharger les fichiers')}</p>
+<p style="font-size:13px;color:#77738a">Le lien expire au bout de quelques jours : télécharge tout dès maintenant.<br>${esc(url)}</p>
+<p>Ton contrat : <a href="${esc(orderUrl(o))}">${esc(orderUrl(o))}</a></p>
+<p>Bonne sortie 🔥<br>${esc(site.producerName)}</p>`);
+  const text = `Voici tes fichiers pour « ${o.beatTitle} » (licence ${o.licenseName}) : ${url}\n(le lien expire au bout de quelques jours)\n\nTon contrat : ${orderUrl(o)}\n\n${site.producerName}`;
+  return { subject: `🎧 Tes fichiers : « ${o.beatTitle} »`, html, text, replyTo: config.producerEmail || undefined };
+}
+
+// ----------------------------------------------------------------------------
+// Compte client : lien de connexion (sans mot de passe)
+// ----------------------------------------------------------------------------
+export function loginLink(url) {
+  const html = layout(`
+<p style="margin-top:0">Salut,</p>
+<p>Clique pour te connecter et retrouver tes prods favorites et tes achats :</p>
+<p>${button(url, 'Me connecter')}</p>
+<p style="font-size:13px;color:#77738a">Le lien marche 30 minutes. Si tu n'as rien demandé, ignore cet e-mail.</p>`);
+  const text = `Connexion à ton compte : ${url}\n(valable 30 minutes ; ignore cet e-mail si tu n'as rien demandé)`;
+  return { subject: 'Ton lien de connexion', html, text };
 }

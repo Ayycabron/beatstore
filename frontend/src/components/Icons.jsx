@@ -41,3 +41,10 @@ export const Instagram = ({ size = 16 }) => (
   </svg>
 )
 export const User = (p) => <Stroke {...p} d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm-7 8a7 7 0 0 1 14 0" />
+export const Heart = ({ size = 16, filled }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill={filled ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="2" strokeLinejoin="round" aria-hidden="true">
+    <path d="M12 20s-7.5-4.6-9.2-9.3C1.6 7.3 3.9 4 7.3 4c2 0 3.5 1.1 4.7 2.8C13.2 5.1 14.7 4 16.7 4c3.4 0 5.7 3.3 4.5 6.7C19.5 15.4 12 20 12 20Z" />
+  </svg>
+)
+export const Cart = (p) => <Stroke {...p} d="M3 4h2l2.4 11h11.2L21 8H6.3M9 20h.01M17 20h.01" />
+export const Share = (p) => <Stroke {...p} d="M12 4v11m-4-7 4-4 4 4M5 14v5h14v-5" />

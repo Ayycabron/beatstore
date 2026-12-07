@@ -1,0 +1,28 @@
+.dialog { max-width: 560px; }
+.options { border: 0; padding: 0; margin: 0; min-width: 0; display: flex; flex-direction: column; }
+.option {
+  position: relative; display: grid; grid-template-columns: 20px 1fr auto; align-items: center; gap: 14px;
+  padding: 14px 14px; border: 1px solid var(--line); margin-top: -1px; cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+}
+.option:hover { background: var(--bg-hover); }
+.option input { position: absolute; opacity: 0; pointer-events: none; }
+.option:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: -2px; }
+.selected { border-color: var(--accent); background: var(--accent-dim); z-index: 1; }
+.selected:hover { background: var(--accent-dim); }
+.radio { width: 20px; height: 20px; border: 1px solid var(--line-strong); display: grid; place-items: center; color: #fff; }
+.selected .radio { background: var(--accent); border-color: var(--accent); }
+.optText { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.optText b { font-weight: 700; text-transform: uppercase; letter-spacing: 0.02em; font-size: 14px; }
+.optText small { font-size: 12.5px; color: var(--text-2); }
+.optPrice { font-family: var(--font-mono); font-size: 15px; font-weight: 500; white-space: nowrap; }
+.compare { align-self: flex-end; margin-top: 8px; font-family: var(--font-mono); font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-2); text-decoration: none; }
+.compare:hover { color: var(--accent-soft); }
+.hint { margin: -6px 0 0; font-size: 12.5px; color: var(--text-3); }
+.inline { border: 0; padding: 0; background: none; color: var(--text); text-decoration: underline; font: inherit; cursor: pointer; }
+.inline:hover { color: var(--accent-soft); }
+.doc {
+  max-height: 260px; overflow-y: auto; padding: 16px 18px; margin-top: -6px; border: 1px solid var(--line);
+  background: var(--bg-raised); font-size: 12.5px;
+}
+.secure { margin: -4px 0 0; text-align: center; font-family: var(--font-mono); font-size: 11px; color: var(--text-3); text-transform: uppercase; letter-spacing: 0.05em; }

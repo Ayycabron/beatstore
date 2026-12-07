@@ -1,6 +1,6 @@
 import express from 'express';
 import path from 'node:path';
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { randomUUID, timingSafeEqual, createHash } from 'node:crypto';
 import { config, site, licenses, ROOT, beatsSource, storageBackend } from './config.js';
 import { getBeats, findBeat, publicBeat, pipeFile, invalidateBeats } from './beats.js';
@@ -8,23 +8,38 @@ import * as store from './store.js';
 import { getPeaks, cachedPeaks } from './peaks.js';
 import { presignedUpload, deleteBlob, BEATS_PREFIX } from './blob.js';
 import { sendMail, mailReady } from './mailer.js';
-import { producerNotification, clientAck, clientLink, clientOffers, USAGES } from './emails.js';
+import { producerNotification, clientAck, clientLink, clientOffers, clientDelivery, loginLink, esc, USAGES } from './emails.js';
+import { createCheckout, fulfill, handleWebhook, publicOrder, paymentsEnabled, buyable, priceFor } from './payments.js';
+import { authReady, loginToken, sessionToken, emailFromLogin, requireUser } from './accounts.js';
 
 const app = express();
 app.set('trust proxy', 1);
 app.disable('x-powered-by');
-app.use(express.json({ limit: '20kb' }));
-
 const wrap = (fn) => (req, res, next) => Promise.resolve(fn(req, res, next)).catch(next);
+
+// Webhook Stripe : corps brut obligatoire pour vérifier la signature, donc avant express.json.
+app.post('/api/stripe/webhook', express.raw({ type: '*/*', limit: '1mb' }), wrap(async (req, res) => {
+  try {
+    const type = await handleWebhook(req);
+    res.json({ received: true, type });
+  } catch (err) {
+    console.error('[stripe webhook]', err.message);
+    res.status(err.type === 'StripeSignatureVerificationError' ? 400 : err.status || 500).json({ error: err.message });
+  }
+}));
+
+app.use(express.json({ limit: '20kb' }));
 
 // ----------------------------------------------------------------------------
 // Public
 // ----------------------------------------------------------------------------
 app.get('/api/config', (req, res) => {
   res.json({
-    site: { ...site, legal: undefined },
+    site,
     licenses: site.showPricesOnSite ? licenses : { ...licenses, licenses: licenses.licenses.map((l) => ({ ...l, priceLabel: null, price: null })) },
     usages: USAGES,
+    payments: { enabled: paymentsEnabled() },
+    accounts: { enabled: authReady() },
   });
 });
 
@@ -62,12 +77,13 @@ app.get('/api/cover/:slug', wrap(async (req, res) => {
 
 // Anti-spam simple : 6 demandes / heure / IP
 const hits = new Map();
-function rateLimited(ip) {
+function rateLimited(ip, bucket = 'req', max = 6) {
   const now = Date.now();
-  const list = (hits.get(ip) || []).filter((t) => now - t < 3600_000);
+  const k = `${bucket}:${ip}`;
+  const list = (hits.get(k) || []).filter((t) => now - t < 3600_000);
   list.push(now);
-  hits.set(ip, list);
-  return list.length > 6;
+  hits.set(k, list);
+  return list.length > max;
 }
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -126,6 +142,91 @@ app.post('/api/requests', wrap(async (req, res) => {
 }));
 
 // ----------------------------------------------------------------------------
+// Paiement en ligne (Stripe Checkout)
+// ----------------------------------------------------------------------------
+const originOf = (req) => (process.env.VERCEL ? config.siteUrl : `${req.protocol}://${req.get('host')}`);
+
+app.post('/api/checkout', wrap(async (req, res) => {
+  if (!paymentsEnabled()) return res.status(503).json({ error: 'Le paiement en ligne n\'est pas encore activé.' });
+  const b = req.body || {};
+  const name = clean(b.name, 80);
+  const artist = clean(b.artist, 80);
+  const email = clean(b.email, 160).toLowerCase();
+  if (name.length < 3) return res.status(400).json({ error: 'Indique ton nom complet (il figure sur le contrat).' });
+  if (email && !EMAIL_RE.test(email)) return res.status(400).json({ error: 'Adresse e-mail invalide.' });
+  if (!b.acceptContract || !b.waiveWithdrawal) return res.status(400).json({ error: 'Coche les deux cases pour continuer.' });
+  if (rateLimited(req.ip, 'checkout', 20)) return res.status(429).json({ error: 'Trop de tentatives, réessaie dans une heure.' });
+  res.json(await createCheckout({ beatSlug: clean(b.beat, 120), licenseId: clean(b.license, 40), name, artist, email }, originOf(req)));
+}));
+
+// Page /merci : confirme la commande même si le webhook n'est pas encore arrivé.
+app.get('/api/checkout/session', wrap(async (req, res) => {
+  const id = clean(req.query.id, 200);
+  if (!/^cs_[A-Za-z0-9_]+$/.test(id)) return res.status(400).json({ error: 'Session invalide.' });
+  const order = await fulfill(id);
+  if (!order) return res.json({ pending: true });
+  res.json({ order: { id: order.id, key: order.key, beatTitle: order.beatTitle, licenseName: order.licenseName, amount: order.amount, email: order.buyer.email } });
+}));
+
+async function orderByKey(id, key) {
+  const o = (await store.read()).orders.find((x) => x.id === String(id));
+  const ok = o && typeof key === 'string' && key.length === o.key.length && timingSafeEqual(Buffer.from(key), Buffer.from(o.key));
+  return ok ? o : null;
+}
+
+app.get('/api/orders/:id', wrap(async (req, res) => {
+  const o = await orderByKey(req.params.id, req.query.k);
+  if (!o) return res.status(404).json({ error: 'Commande introuvable.' });
+  res.set('Cache-Control', 'private, no-store').json(publicOrder(o));
+}));
+
+// ----------------------------------------------------------------------------
+// Compte client : favoris + achats (connexion par lien e-mail)
+// ----------------------------------------------------------------------------
+app.post('/api/auth/link', wrap(async (req, res) => {
+  if (!authReady()) return res.status(503).json({ error: 'Les comptes ne sont pas encore activés.' });
+  if (process.env.VERCEL && !mailReady) return res.status(503).json({ error: 'Connexion indisponible pour le moment (e-mails non configurés).' });
+  const email = clean(req.body?.email, 160).toLowerCase();
+  if (!EMAIL_RE.test(email)) return res.status(400).json({ error: 'Adresse e-mail invalide.' });
+  if (rateLimited(req.ip, 'login', 8)) return res.status(429).json({ error: 'Trop de demandes, réessaie dans une heure.' });
+  const next = /^\/[a-z0-9/_-]*$/i.test(req.body?.next || '') ? req.body.next : '/compte';
+  const url = `${originOf(req)}/connexion?t=${encodeURIComponent(loginToken(email))}&next=${encodeURIComponent(next)}`;
+  await sendMail({ to: email, ...loginLink(url) });
+  res.json({ ok: true });
+}));
+
+app.post('/api/auth/verify', wrap(async (req, res) => {
+  const email = emailFromLogin(req.body?.t);
+  if (!email) return res.status(400).json({ error: 'Lien expiré ou invalide. Redemande un lien.' });
+  const favorites = (Array.isArray(req.body?.favorites) ? req.body.favorites : []).map((f) => clean(f, 120)).filter(Boolean);
+  await store.update((d) => {
+    const u = (d.users[email] ||= { email, favorites: [], createdAt: new Date().toISOString() });
+    u.favorites = [...new Set([...u.favorites, ...favorites])].slice(0, 500); // fusionne les favoris faits sans compte
+    u.lastLoginAt = new Date().toISOString();
+  });
+  res.json({ token: sessionToken(email), email });
+}));
+
+app.get('/api/me', requireUser, wrap(async (req, res) => {
+  const db = await store.read();
+  const u = db.users[req.userEmail] || { favorites: [] };
+  const orders = db.orders
+    .filter((o) => o.buyer.email === req.userEmail)
+    .map((o) => ({ id: o.id, key: o.key, createdAt: o.createdAt, beat: o.beat, beatTitle: o.beatTitle, licenseName: o.licenseName, amount: o.amount, status: o.status }));
+  res.set('Cache-Control', 'private, no-store').json({ email: req.userEmail, favorites: u.favorites, orders });
+}));
+
+app.put('/api/me/favorites', requireUser, wrap(async (req, res) => {
+  const list = (Array.isArray(req.body?.favorites) ? req.body.favorites : []).map((f) => clean(f, 120)).filter(Boolean);
+  const favorites = [...new Set(list)].slice(0, 500);
+  await store.update((d) => {
+    const u = (d.users[req.userEmail] ||= { email: req.userEmail, favorites: [], createdAt: new Date().toISOString() });
+    u.favorites = favorites;
+  });
+  res.json({ favorites });
+}));
+
+// ----------------------------------------------------------------------------
 // Admin (mot de passe : ADMIN_PASSWORD)
 // ----------------------------------------------------------------------------
 const digest = (s) => createHash('sha256').update(String(s)).digest();
@@ -139,7 +240,7 @@ const admin = express.Router();
 admin.use(requireAdmin);
 
 admin.get('/status', (req, res) => {
-  res.json({ mailReady, beatsSource, storageBackend, producerEmail: !!config.producerEmail, paymentInfo: config.paymentInfo, site });
+  res.json({ mailReady, beatsSource, storageBackend, producerEmail: !!config.producerEmail, paymentInfo: config.paymentInfo, site, payments: paymentsEnabled(), stripeWebhook: !!config.stripe.webhookSecret, accounts: authReady() });
 });
 
 admin.get('/requests', wrap(async (req, res) => {
@@ -242,6 +343,47 @@ admin.post('/requests/:id/status', wrap(async (req, res) => {
   res.json({ ok: true });
 }));
 
+// ---- Ventes en ligne ----
+admin.get('/orders', wrap(async (req, res) => {
+  const db = await store.read();
+  res.json({ orders: db.orders, sold: db.sold });
+}));
+
+async function withOrder(id) {
+  const o = (await store.read()).orders.find((x) => x.id === id);
+  if (!o) throw Object.assign(new Error('Commande introuvable.'), { status: 404 });
+  return o;
+}
+
+admin.post('/orders/:id/deliver', wrap(async (req, res) => {
+  const o = await withOrder(req.params.id);
+  const url = clean(req.body.url, 500);
+  if (!/^https?:\/\//i.test(url)) return res.status(400).json({ error: 'Colle un lien qui commence par https://' });
+  if (!o.buyer.email) return res.status(400).json({ error: 'Pas d\'e-mail client sur cette commande.' });
+  await sendMail({ to: o.buyer.email, ...clientDelivery(o, url) });
+  await store.update((d) => {
+    const x = d.orders.find((y) => y.id === o.id);
+    x.status = 'delivered';
+    x.history.push({ at: new Date().toISOString(), action: 'delivered', url });
+  });
+  res.json({ ok: true });
+}));
+
+const ORDER_STATUSES = ['paid', 'delivered', 'refunded'];
+admin.post('/orders/:id/status', wrap(async (req, res) => {
+  const o = await withOrder(req.params.id);
+  if (!ORDER_STATUSES.includes(req.body.status)) return res.status(400).json({ error: 'Statut inconnu.' });
+  await store.update((d) => {
+    const x = d.orders.find((y) => y.id === o.id);
+    x.status = req.body.status;
+    x.history.push({ at: new Date().toISOString(), action: `status:${req.body.status}` });
+    // Exclu remboursée : la prod revient au catalogue
+    if (req.body.status === 'refunded' && d.sold[x.beat]?.order === x.id) delete d.sold[x.beat];
+  });
+  invalidateBeats();
+  res.json({ ok: true });
+}));
+
 admin.delete('/links/:slug', wrap(async (req, res) => {
   await store.update((d) => {
     delete d.links[req.params.slug];
@@ -256,6 +398,65 @@ admin.post('/refresh', (req, res) => {
 
 app.use('/api/admin', admin);
 app.use('/api', (req, res) => res.status(404).json({ error: 'Route inconnue.' }));
+
+// ----------------------------------------------------------------------------
+// Page d'une prod : le HTML reçoit titre, description et image pour les aperçus (Insta, WhatsApp, Google…)
+// ----------------------------------------------------------------------------
+let shell = null;
+async function htmlShell(req) {
+  const local = path.join(ROOT, 'frontend', 'dist', 'index.html');
+  if (existsSync(local)) return readFileSync(local, 'utf8');
+  // Sur Vercel, index.html est servi par le CDN, pas inclus dans la fonction : on le relit par HTTP (cache 5 min).
+  if (shell && Date.now() - shell.at < 300_000) return shell.html;
+  const r = await fetch(`${originOf(req)}/index.html`);
+  if (!r.ok) throw new Error(`index.html : ${r.status}`);
+  shell = { html: await r.text(), at: Date.now() };
+  return shell.html;
+}
+
+app.get('/prod/:slug', wrap(async (req, res, next) => {
+  let html;
+  try {
+    html = await htmlShell(req);
+  } catch (err) {
+    console.error('[prod page]', err.message);
+    return next();
+  }
+  const beat = await findBeat(req.params.slug);
+  if (beat && !beat.sold) {
+    const origin = originOf(req);
+    const url = `${origin}/prod/${beat.slug}`;
+    const lic = licenses.licenses.filter(buyable);
+    const from = lic.length ? Math.min(...lic.map((l) => priceFor(l, beat))) : null;
+    const title = `${beat.title} · ${site.producerName || 'Prods'}`;
+    const facts = [beat.bpm && `${beat.bpm} BPM`, beat.key, ...(beat.tags || []).slice(0, 3)].filter(Boolean).join(' · ');
+    const desc = `Écoute « ${beat.title} »${facts ? ` (${facts})` : ''}. Licences WAV${from && site.showPricesOnSite ? ` dès ${from} €` : ''}, exclu possible.`;
+    const image = beat.coverRef ? `${origin}/api/cover/${beat.slug}` : null;
+    const ld = {
+      '@context': 'https://schema.org',
+      '@type': 'MusicRecording',
+      name: beat.title,
+      url,
+      byArtist: { '@type': 'MusicGroup', name: site.producerName },
+      ...(image ? { image } : {}),
+      ...(from && site.showPricesOnSite ? { offers: { '@type': 'Offer', price: from, priceCurrency: 'EUR', availability: 'https://schema.org/InStock', url } } : {}),
+    };
+    const meta = [
+      `<title>${esc(title)}</title>`,
+      `<meta name="description" content="${esc(desc)}" />`,
+      `<link rel="canonical" href="${esc(url)}" />`,
+      `<meta property="og:type" content="music.song" />`,
+      `<meta property="og:title" content="${esc(title)}" />`,
+      `<meta property="og:description" content="${esc(desc)}" />`,
+      `<meta property="og:url" content="${esc(url)}" />`,
+      image && `<meta property="og:image" content="${esc(image)}" />`,
+      `<meta name="twitter:card" content="${image ? 'summary_large_image' : 'summary'}" />`,
+      `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>`,
+    ].filter(Boolean).join('\n    ');
+    html = html.replace(/<title>[^<]*<\/title>/, '').replace(/<meta name="description"[^>]*>/, '').replace('</head>', () => `    ${meta}\n  </head>`);
+  }
+  res.set('Cache-Control', 'public, max-age=0, s-maxage=300').type('html').send(html);
+}));
 
 // ----------------------------------------------------------------------------
 // Front (React compilé dans frontend/dist)

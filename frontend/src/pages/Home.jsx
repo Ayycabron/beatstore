@@ -5,7 +5,7 @@ import Profile from '../components/Profile.jsx'
 import Reveal from '../components/Reveal.jsx'
 import styles from './Home.module.css'
 
-export default function Home({ cfg, beats, onRequest }) {
+export default function Home({ cfg, beats, onRequest, onBuy }) {
   const site = cfg?.site || {}
   const lic = cfg?.licenses
   const prices = lic?.licenses.filter((l) => l.price && !l.sync) || []
@@ -58,7 +58,7 @@ export default function Home({ cfg, beats, onRequest }) {
           <h2 className={`display ${styles.h2}`}>Catalogue</h2>
           <span className={styles.count}>({String(count).padStart(2, '0')})</span>
         </div>
-        {beats ? <Tracklist beats={beats} onRequest={onRequest} /> : <div className={styles.listSkeleton} />}
+        {beats ? <Tracklist beats={beats} onRequest={onRequest} onBuy={onBuy} /> : <div className={styles.listSkeleton} />}
       </section>
 
       {/* ------------------------------------------------- Comment ça marche */}

@@ -8,6 +8,8 @@
 .info { min-width: 0; display: flex; flex-direction: column; line-height: 1.25; }
 .info b { font-family: var(--font-display); font-weight: 800; font-variation-settings: 'wdth' 112; text-transform: uppercase; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .info span { font-family: var(--font-mono); font-size: 11px; color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.info b a { color: inherit; text-decoration: none; }
+.info b a:hover { color: var(--accent-soft); }
 
 .controls { display: flex; align-items: center; gap: 2px; }
 .icon { width: 40px; height: 40px; border: 0; display: grid; place-items: center; background: none; color: var(--text-2); transition: color 0.15s; }
@@ -21,7 +23,7 @@
 .time { color: var(--text-3); font-size: 11.5px; min-width: 34px; }
 .timeline .time:last-child { text-align: right; }
 
-.end { display: flex; align-items: center; gap: 12px; }
+.end { display: flex; align-items: center; gap: 8px; }
 .volume { display: flex; align-items: center; gap: 4px; color: var(--text-2); }
 .volume .vbtn { width: 32px; height: 32px; display: grid; place-items: center; border: 0; background: none; color: inherit; }
 .volume input {

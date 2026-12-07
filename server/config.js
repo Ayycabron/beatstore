@@ -37,6 +37,13 @@ export const config = {
   localBeatsDir: path.resolve(ROOT, env.LOCAL_BEATS_DIR || 'beats'),
   // Sur Vercel le disque est en lecture seule, sauf /tmp (effacé à chaque redémarrage : prends Dropbox pour garder les demandes)
   localDataPath: path.resolve(ROOT, env.LOCAL_DATA_PATH || (env.VERCEL ? '/tmp/beatstore/db.json' : 'data/db.json')),
+  stripe: {
+    secretKey: env.STRIPE_SECRET_KEY || '',
+    webhookSecret: env.STRIPE_WEBHOOK_SECRET || '',
+    apiBase: env.STRIPE_API_BASE || '', // tests uniquement (faux serveur Stripe local)
+  },
+  // Signature des liens de connexion : AUTH_SECRET, sinon dérivé du mot de passe admin
+  authSecret: env.AUTH_SECRET || (env.ADMIN_PASSWORD ? `admin:${env.ADMIN_PASSWORD}` : ''),
   smtp: {
     host: env.SMTP_HOST || '',
     port: Number(env.SMTP_PORT) || 465,
@@ -52,3 +59,5 @@ export const hasBlob = !!(env.BLOB_READ_WRITE_TOKEN || env.BLOB_STORE_ID);
 const auto = hasBlob ? 'blob' : hasDropbox ? 'dropbox' : 'local';
 export const beatsSource = env.BEATS_SOURCE || auto;
 export const storageBackend = env.STORAGE || auto;
+
+export const hasStripe = !!config.stripe.secretKey;

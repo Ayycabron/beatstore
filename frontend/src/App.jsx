@@ -5,14 +5,21 @@ import Header from './components/Header.jsx'
 import Footer from './components/Footer.jsx'
 import PlayerDock from './components/PlayerDock.jsx'
 import RequestSheet from './components/RequestSheet.jsx'
+import BuySheet from './components/BuySheet.jsx'
 import Home from './pages/Home.jsx'
 
 // Pages secondaires chargées à la demande : la page d'accueil reste légère.
 const Licences = lazy(() => import('./pages/Licences.jsx'))
 const Mentions = lazy(() => import('./pages/Mentions.jsx'))
 const Admin = lazy(() => import('./pages/admin/Admin.jsx'))
+const Prod = lazy(() => import('./pages/Prod.jsx'))
+const Merci = lazy(() => import('./pages/Merci.jsx'))
+const Commande = lazy(() => import('./pages/Commande.jsx'))
+const Compte = lazy(() => import('./pages/Compte.jsx'))
+const Connexion = lazy(() => import('./pages/Connexion.jsx'))
+const Cgv = lazy(() => import('./pages/Cgv.jsx'))
 
-const TITLES = { '/licences': 'Licences', '/mentions': 'Mentions légales', '/admin': 'Admin' }
+const TITLES = { '/licences': 'Licences', '/mentions': 'Mentions légales', '/admin': 'Admin', '/merci': 'Merci', '/compte': 'Mes prods', '/connexion': 'Connexion', '/cgv': 'Conditions de vente' }
 
 export default function App() {
   const path = usePath()
@@ -20,6 +27,7 @@ export default function App() {
   const [beats, setBeats] = useState(null)
   const [error, setError] = useState('')
   const [requesting, setRequesting] = useState(null)
+  const [buying, setBuying] = useState(null) // { beat, license }
 
   useEffect(() => {
     api('/api/config').then(setCfg).catch((e) => setError(e.message))
@@ -27,16 +35,25 @@ export default function App() {
   }, [])
 
   useEffect(() => {
+    if (path.startsWith('/prod/') || path.startsWith('/commande/')) return // titre posé par la page
     const page = TITLES[path] || (path.startsWith('/admin') ? 'Admin' : null)
     document.title = page ? `${page} · Prods` : 'Prods · Écoute & licences'
   }, [path, cfg])
 
+  const payments = !!cfg?.payments?.enabled
+  const buy = payments ? (beat, license) => setBuying({ beat, license }) : null
   const isAdmin = path.startsWith('/admin')
   let page
   if (isAdmin) page = <Admin cfg={cfg} />
   else if (path === '/licences') page = <Licences cfg={cfg} />
   else if (path === '/mentions') page = <Mentions cfg={cfg} />
-  else page = <Home cfg={cfg} beats={beats} onRequest={setRequesting} />
+  else if (path === '/cgv') page = <Cgv cfg={cfg} />
+  else if (path === '/merci') page = <Merci cfg={cfg} />
+  else if (path === '/compte') page = <Compte cfg={cfg} beats={beats} />
+  else if (path === '/connexion') page = <Connexion />
+  else if (path.startsWith('/commande/')) page = <Commande id={decodeURIComponent(path.slice(10))} />
+  else if (path.startsWith('/prod/')) page = <Prod key={path} slug={decodeURIComponent(path.slice(6))} cfg={cfg} beats={beats} onRequest={setRequesting} onBuy={buy} />
+  else page = <Home cfg={cfg} beats={beats} onRequest={setRequesting} onBuy={buy} />
 
   return (
     <>
@@ -44,8 +61,9 @@ export default function App() {
       {error && <div className="container"><p role="alert" style={{ color: 'var(--danger)' }}>Le serveur ne répond pas ({error}).</p></div>}
       <Suspense fallback={<main style={{ minHeight: '70vh' }} />}>{page}</Suspense>
       <Footer site={cfg?.site} />
-      {!isAdmin && <PlayerDock onRequest={setRequesting} />}
+      {!isAdmin && <PlayerDock onRequest={setRequesting} onBuy={buy} />}
       {requesting && <RequestSheet beat={requesting} usages={cfg?.usages} site={cfg?.site} onClose={() => setRequesting(null)} />}
+      {buying && <BuySheet beat={buying.beat} initial={buying.license} licenses={cfg?.licenses} site={cfg?.site} onClose={() => setBuying(null)} />}
     </>
   )
 }

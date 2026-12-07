@@ -5,7 +5,9 @@ import { usePeaks } from '../player/peaks.js'
 import Cover from './Cover.jsx'
 import Waveform from './Waveform.jsx'
 import Equalizer from './Equalizer.jsx'
-import { Play, Pause, Search, Download } from './Icons.jsx'
+import { Play, Pause, Search, Download, Cart } from './Icons.jsx'
+import FavButton from './FavButton.jsx'
+import { navigate } from '../lib/router.jsx'
 import styles from './Tracklist.module.css'
 
 const SORTS = {
@@ -15,7 +17,7 @@ const SORTS = {
   title: ['A → Z', (a, b) => a.title.localeCompare(b.title)],
 }
 
-export default function Tracklist({ beats, onRequest }) {
+export default function Tracklist({ beats, onRequest, onBuy }) {
   const [query, setQuery] = useState('')
   const [tag, setTag] = useState('')
   const [sort, setSort] = useState('recent')
@@ -65,7 +67,7 @@ export default function Tracklist({ beats, onRequest }) {
         <span>N°</span><span /><span>Titre</span><span /><span>BPM</span><span>Ton.</span><span>Durée</span><span />
       </div>
       <ol className={styles.list}>
-        {list.map((b) => <Row key={b.slug} beat={b} index={catalog.get(b.slug) - 1} onRequest={onRequest} />)}
+        {list.map((b) => <Row key={b.slug} beat={b} index={catalog.get(b.slug) - 1} onRequest={onRequest} onBuy={onBuy} />)}
       </ol>
       {!list.length && (
         <div className={styles.empty}>
@@ -76,7 +78,7 @@ export default function Tracklist({ beats, onRequest }) {
   )
 }
 
-const Row = memo(function Row({ beat, index, onRequest }) {
+const Row = memo(function Row({ beat, index, onRequest, onBuy }) {
   const current = useIsCurrent(beat.slug)
   const playing = useIsPlaying(beat.slug)
   const progress = useProgress(beat.slug)
@@ -97,7 +99,7 @@ const Row = memo(function Row({ beat, index, onRequest }) {
       </button>
       <div className={styles.titleCell}>
         <div className={styles.title}>
-          {beat.title}
+          <a href={`/prod/${beat.slug}`} className={styles.titleLink} onClick={(e) => { e.stopPropagation(); if (e.metaKey || e.ctrlKey) return; e.preventDefault(); navigate(`/prod/${beat.slug}`) }}>{beat.title}</a>
           {beat.featured && <span className="pill">New</span>}
         </div>
         <div className={styles.tags}>
@@ -112,9 +114,15 @@ const Row = memo(function Row({ beat, index, onRequest }) {
       <span className={`mono ${styles.meta}`}>{beat.key || '–'}</span>
       <span className={`mono ${styles.meta}`}>{duration ? fmtTime(duration) : '–'}</span>
       <span className={styles.action}>
-        <button className={`btn btn-sm ${styles.get}`} onClick={(e) => { e.stopPropagation(); onRequest(beat) }}>
+        <FavButton beat={beat} className={styles.fav} />
+        <button className={`btn btn-sm ${onBuy ? 'btn-ghost' : ''} ${styles.get}`} aria-label={`Recevoir ${beat.title}`} onClick={(e) => { e.stopPropagation(); onRequest(beat) }}>
           <span className={styles.getIcon}><Download size={15} /></span><span className={styles.getLabel}>Recevoir</span>
         </button>
+        {onBuy && (
+          <button className={`btn btn-sm ${styles.get} ${styles.buy}`} aria-label={`Acheter ${beat.title}`} onClick={(e) => { e.stopPropagation(); onBuy(beat) }}>
+            <span className={styles.getIcon}><Cart size={15} /></span><span className={styles.getLabel}>Acheter</span>
+          </button>
+        )}
       </span>
     </li>
   )

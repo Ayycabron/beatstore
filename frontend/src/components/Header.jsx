@@ -2,12 +2,15 @@ import { Link, usePath } from '../lib/router.jsx'
 import { instagram } from '../lib/format.js'
 import { usePlayer } from '../player/store.js'
 import Equalizer from './Equalizer.jsx'
+import { Heart } from './Icons.jsx'
+import { useAccount } from '../lib/account.js'
 import styles from './Header.module.css'
 
 export default function Header({ site }) {
   const path = usePath()
   const playing = usePlayer((s) => s.playing)
   const insta = instagram(site?.instagram)
+  const favs = useAccount((s) => s.favorites.length)
   const nav = [
     ['/#catalogue', 'Catalogue', path === '/'],
     ['/licences', 'Licences', path === '/licences'],
@@ -25,6 +28,9 @@ export default function Header({ site }) {
           {insta && (
             <a href={insta.url} target="_blank" rel="noreferrer" className={`${styles.link} ${styles.insta}`}>Instagram ↗</a>
           )}
+          <Link to="/compte" className={`${styles.link} ${styles.account}`} aria-current={path === '/compte' ? 'page' : undefined} aria-label={`Mon compte, ${favs} favori${favs > 1 ? 's' : ''}`}>
+            <Heart size={15} filled={favs > 0} /><span className={styles.accountLabel}>Mes prods</span>{favs > 0 && <span className={styles.count}>{favs}</span>}
+          </Link>
         </nav>
       </div>
     </header>

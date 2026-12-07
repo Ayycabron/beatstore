@@ -51,6 +51,10 @@
 .meta { color: var(--text-2); font-size: 12.5px; }
 .waveCell { min-width: 0; }
 .getIcon { display: none; }
+.action { display: flex; align-items: center; justify-content: flex-end; gap: 6px; }
+.titleLink { color: inherit; text-decoration: none; overflow: hidden; text-overflow: ellipsis; }
+.titleLink:hover { text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: 4px; }
+.buy:hover, .row:hover .buy, .current .buy { background: var(--accent); border-color: var(--accent); color: #fff; }
 
 .empty { padding: 56px 0; text-align: center; color: var(--text-2); display: flex; flex-direction: column; align-items: center; gap: 14px; }
 
@@ -70,5 +74,7 @@
   .getLabel { display: none; }
   .getIcon { display: contents; }
   .get { width: 40px; height: 40px; padding: 0; }
+  .action { gap: 4px; }
+  .fav { width: 32px; }
   .sort { flex: 1 1 auto; }
 }

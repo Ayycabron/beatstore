@@ -12,9 +12,9 @@ export function usePath() {
 
 export function navigate(to) {
   const url = new URL(to, window.location.origin)
-  const samePage = url.pathname === window.location.pathname
+  const samePage = url.pathname === window.location.pathname && url.search === window.location.search
   if (!samePage) {
-    window.history.pushState({}, '', url.pathname + url.hash)
+    window.history.pushState({}, '', url.pathname + url.search + url.hash)
     window.dispatchEvent(new PopStateEvent('popstate'))
   }
   const target = url.hash && document.getElementById(url.hash.slice(1))

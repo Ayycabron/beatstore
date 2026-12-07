@@ -71,6 +71,17 @@ export function invalidateBeats() {
   cache = null;
 }
 
+// Prods vendues en exclu depuis le site (paiement Stripe) : gardées dans la base, relues avec le catalogue.
+let soldOnline = {};
+async function loadSoldOnline() {
+  try {
+    const { read } = await import('./store.js');
+    soldOnline = (await read()).sold || {};
+  } catch (err) {
+    console.error('[beats] ventes exclu illisibles :', err?.message || err);
+  }
+}
+
 const exclusiveDefault = licenses.licenses.find((l) => l.exclusive);
 
 export async function getBeats({ includeSold = false } = {}) {
@@ -91,6 +102,7 @@ export async function getBeats({ includeSold = false } = {}) {
         })
         .sort((a, b) => String(b.modified || '').localeCompare(String(a.modified || '')) || a.title.localeCompare(b.title));
       cacheAt = Date.now();
+      await loadSoldOnline();
     } catch (err) {
       console.error('[beats] lecture impossible :', err?.message || err);
       cache = cache || [];
@@ -103,7 +115,7 @@ export async function getBeats({ includeSold = false } = {}) {
       return {
         ...b,
         exclusivePrice: o.exclusivePrice || exclusiveDefault?.price || null,
-        sold: !!o.sold,
+        sold: !!o.sold || !!soldOnline[b.slug],
         featured: !!o.featured,
         deliveryLink: o.deliveryLink || null,
         deliveryLinkExpires: o.deliveryLinkExpires || null,

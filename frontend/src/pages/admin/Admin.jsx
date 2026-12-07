@@ -2,7 +2,9 @@ import { useCallback, useEffect, useState } from 'react'
 import { api } from '../../lib/api.js'
 import RequestCard from './RequestCard.jsx'
 import ContractGen from './ContractGen.jsx'
+import Sales from './Sales.jsx'
 import { STATUS, fmtDate, storage } from './shared.js'
+import { euros } from '../../lib/price.js'
 import s from './admin.module.css'
 
 const FILTERS = [['open', 'À traiter'], ['new', STATUS.new], ['link_sent', STATUS.link_sent], ['offers_sent', STATUS.offers_sent], ['sold', 'Vendues'], ['all', 'Tout']]
@@ -12,6 +14,7 @@ export default function Admin({ cfg }) {
   const [status, setStatus] = useState(null)
   const [data, setData] = useState({ requests: [], links: {} })
   const [beats, setBeats] = useState([])
+  const [orders, setOrders] = useState([])
   const [error, setError] = useState('')
   const [tab, setTab] = useState('requests')
   const [filter, setFilter] = useState('open')
@@ -22,12 +25,13 @@ export default function Admin({ cfg }) {
   const load = useCallback(async () => {
     if (!token) return
     try {
-      const [st, d, b] = await Promise.all([
+      const [st, d, b, o] = await Promise.all([
         api('/api/admin/status', { token }),
         api('/api/admin/requests', { token }),
         api('/api/admin/beats', { token }),
+        api('/api/admin/orders', { token }),
       ])
-      setStatus(st); setData(d); setBeats(b); setError('')
+      setStatus(st); setData(d); setBeats(b); setOrders(o.orders); setError('')
     } catch (e) {
       if (e.status === 401) logout()
       setError(e.message)
@@ -45,7 +49,6 @@ export default function Admin({ cfg }) {
 
   const counts = data.requests.reduce((acc, r) => ({ ...acc, [r.status]: (acc[r.status] || 0) + 1 }), {})
   const visible = data.requests.filter((r) => (filter === 'open' ? !['sold', 'closed'].includes(r.status) : filter === 'all' || r.status === filter))
-  const sold = counts.sold || 0
 
   return (
     <main className={`container ${s.admin}`}>
@@ -63,7 +66,7 @@ export default function Admin({ cfg }) {
       <div className={`${s.kpis} no-print`}>
         <div><span>Nouvelles</span><b>{counts.new || 0}</b></div>
         <div><span>En cours</span><b>{(counts.link_sent || 0) + (counts.offers_sent || 0)}</b></div>
-        <div><span>Vendues</span><b>{sold}</b></div>
+        <div><span>Ventes en ligne</span><b>{euros(orders.filter((o) => o.status !== 'refunded').reduce((t, o) => t + o.amount, 0))}</b></div>
         <div><span>Prods en ligne</span><b>{beats.filter((b) => !b.sold).length}</b></div>
       </div>
 
@@ -77,7 +80,7 @@ export default function Admin({ cfg }) {
       {error && <div className={`${s.alert} ${s.alertError}`}>{error}</div>}
 
       <div className={`${s.tabs} no-print`} role="tablist">
-        {[['requests', `Demandes`, counts.new], ['contract', 'Contrat', null], ['links', 'Liens auto', Object.keys(data.links).length]].map(([k, label, n]) => (
+        {[['requests', `Demandes`, counts.new], ['sales', 'Ventes', orders.filter((o) => o.status === 'paid').length], ['contract', 'Contrat', null], ['links', 'Liens auto', Object.keys(data.links).length]].map(([k, label, n]) => (
           <button key={k} role="tab" aria-selected={tab === k} className={s.tab} onClick={() => setTab(k)}>
             {label}{n ? <span className={s.badge}>{n}</span> : null}
           </button>
@@ -106,6 +109,8 @@ export default function Admin({ cfg }) {
           </div>
         </>
       )}
+
+      {tab === 'sales' && <Sales orders={orders} token={token} status={status} onChange={load} />}
 
       {tab === 'contract' && <ContractGen cfg={cfg} status={status} beats={beats} prefill={prefill} />}
 

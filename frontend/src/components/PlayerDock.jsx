@@ -3,7 +3,9 @@ import { player, usePlayer, useProgress } from '../player/store.js'
 import { fmtTime } from '../lib/format.js'
 import Waveform from './Waveform.jsx'
 import Cover from './Cover.jsx'
-import { Play, Pause, Next, Prev, Volume, Download } from './Icons.jsx'
+import { Play, Pause, Next, Prev, Volume, Download, Cart } from './Icons.jsx'
+import FavButton from './FavButton.jsx'
+import { navigate } from '../lib/router.jsx'
 import styles from './PlayerDock.module.css'
 
 function Time() {
@@ -11,7 +13,7 @@ function Time() {
   return <span className={`mono ${styles.time}`}>{fmtTime(time)}</span>
 }
 
-export default function PlayerDock({ onRequest }) {
+export default function PlayerDock({ onRequest, onBuy }) {
   const beat = usePlayer((s) => s.current)
   const playing = usePlayer((s) => s.playing)
   const loading = usePlayer((s) => s.loading)
@@ -31,7 +33,7 @@ export default function PlayerDock({ onRequest }) {
         <div className={styles.track}>
           <Cover beat={beat} size={48} />
           <div className={styles.info}>
-            <b>{beat.title}</b>
+            <b><a href={`/prod/${beat.slug}`} onClick={(e) => { e.preventDefault(); navigate(`/prod/${beat.slug}`) }}>{beat.title}</a></b>
             <span>{[beat.bpm && `${beat.bpm} BPM`, beat.key, beat.tags[0]].filter(Boolean).join(' · ')}</span>
           </div>
         </div>
@@ -57,9 +59,16 @@ export default function PlayerDock({ onRequest }) {
             </button>
             <input type="range" min="0" max="1" step="0.01" value={volume} onChange={(e) => player.setVolume(Number(e.target.value))} aria-label="Volume" style={{ '--v': `${volume * 100}%` }} />
           </div>
-          <button className="btn btn-sm btn-primary" onClick={() => onRequest(beat)}>
-            <Download size={15} /> <span className={styles.ctaLabel}>Recevoir</span>
-          </button>
+          <FavButton beat={beat} />
+          {onBuy ? (
+            <button className={`btn btn-sm btn-primary ${styles.cta}`} onClick={() => onBuy(beat)} aria-label={`Acheter ${beat.title}`}>
+              <Cart size={15} /> <span className={styles.ctaLabel}>Acheter</span>
+            </button>
+          ) : (
+            <button className={`btn btn-sm btn-primary ${styles.cta}`} onClick={() => onRequest(beat)} aria-label={`Recevoir ${beat.title}`}>
+              <Download size={15} /> <span className={styles.ctaLabel}>Recevoir</span>
+            </button>
+          )}
         </div>
 
         <div className={styles.mobileBar} aria-hidden="true"><i style={{ transform: `scaleX(${progress})` }} /></div>
