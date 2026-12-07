@@ -18,7 +18,9 @@
   },
   "spotify": {
     "title": "Sortis sur Spotify",
-    "tracks": []
+    "tracks": [
+      "https://open.spotify.com/playlist/5JH099MOBAMejAVfRvs6fu"
+    ]
   },
   "studio": {
     "title": "Mix & mastering",
