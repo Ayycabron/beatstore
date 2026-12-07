@@ -80,7 +80,7 @@ Dans `config/site.json` → `studio` : prix (`services` : Mix 70 €, Mastering 
 ```json
 "photo": "/studio.jpg",
 "gear": [
-  { "category": "Écoute", "items": ["Enceintes …", "Casque …"] },
+  { "category": "Écoute", "items": [{ "name": "Enceintes …", "desc": "Petite description" }, "Casque …"] },
   { "category": "Enregistrement", "items": ["Micro …", "Carte son …"] },
   { "category": "Logiciels & plugins", "items": ["…"] }
 ]

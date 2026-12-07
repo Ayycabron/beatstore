@@ -21,7 +21,10 @@ export function StudioGear({ studio }) {
           {gear.map((g) => (
             <div key={g.category}>
               <dt>{g.category}</dt>
-              {g.items.map((it) => <dd key={it}>{it}</dd>)}
+              {g.items.map((it) => {
+                const { name, desc } = typeof it === 'string' ? { name: it } : it
+                return <dd key={name}>{name}{desc && <small>{desc}</small>}</dd>
+              })}
             </div>
           ))}
         </dl>

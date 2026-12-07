@@ -14,6 +14,7 @@
 .gearList > div { --cut: 16px; --bc: var(--line-strong); border: var(--bw) solid var(--bc); clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%); background: linear-gradient(to top left, transparent calc(50% - 0.5px), var(--bc) calc(50% - 0.5px), var(--bc) calc(50% + var(--bw)), transparent 0) right bottom / var(--cut) var(--cut) no-repeat border-box; padding: 16px 18px 18px; }
 .gearList dt { font-family: var(--font-mono); font-weight: 700; font-size: 14px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--accent-soft); margin-bottom: 8px; }
 .gearList dd { margin: 0; padding: 6px 0; border-top: var(--rule-thin); font-family: var(--font-display); font-weight: 800; font-size: 20px; text-transform: uppercase; line-height: 1.1; }
+.gearList dd small { display: block; margin-top: 6px; font-family: var(--font-body); font-weight: 400; font-size: 13.5px; line-height: 1.45; text-transform: none; color: var(--text-2); }
 @media (max-width: 760px) { .gear { grid-template-columns: 1fr; } }
 
 .form { display: flex; flex-direction: column; gap: 16px; max-width: 760px; }

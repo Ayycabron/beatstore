@@ -129,7 +129,7 @@ export default function Home({ cfg, beats, onRequest, onBuy }) {
           <StudioOffers studio={site.studio} />
           {site.studio.gear?.length > 0 && (
             <dl className={styles.gearLine}>
-              {site.studio.gear.filter((g) => g.items?.length).map((g) => <div key={g.category}><dt>{g.category}</dt><dd>{g.items.join(' · ')}</dd></div>)}
+              {site.studio.gear.filter((g) => g.items?.length).map((g) => <div key={g.category}><dt>{g.category}</dt>{g.items.map((it) => { const { name, desc } = typeof it === 'string' ? { name: it } : it; return <dd key={name}>{name}{desc && <small>{desc}</small>}</dd> })}</div>)}
             </dl>
           )}
           <div className={styles.studioFoot}>

@@ -43,9 +43,9 @@
     "prodDiscount": 50,
     "photo": "",
     "gear": [
-      { "category": "Carte son", "items": ["RME Fireface UC"] },
-      { "category": "Écoute", "items": ["Eve Audio SC4070"] },
-      { "category": "Plugins", "items": ["Tous les plugins pro de mix et mastering"] }
+      { "category": "Carte son", "items": [{ "name": "RME Fireface UC", "desc": "Interface audio RME : une conversion propre et fidèle, sans coloration, avec une latence très faible." }] },
+      { "category": "Écoute", "items": [{ "name": "Eve Audio SC4070", "desc": "Moniteurs de studio 3 voies avec tweeter à ruban : une écoute précise, des basses aux aigus, pour des mix qui sonnent partout." }] },
+      { "category": "Plugins", "items": [{ "name": "Tous les plugins pro de mix et mastering", "desc": "Égaliseurs, compresseurs, saturations, réverbes et limiteurs de référence, ceux des sorties pro." }] }
     ]
   }
 }
