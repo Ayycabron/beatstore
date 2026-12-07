@@ -7,6 +7,7 @@ import { buyable, priceFor, euros } from '../lib/price.js'
 import { cart, useCart } from '../lib/cart.js'
 import { offerLabel } from '../../../shared/offer.js'
 import { creditFor } from '../../../shared/collabs.js'
+import { moodLabel, instrumentLabel } from '../../../shared/keywords.js'
 import Cover from '../components/Cover.jsx'
 import Waveform from '../components/Waveform.jsx'
 import FavButton from '../components/FavButton.jsx'
@@ -31,7 +32,8 @@ export default function Prod({ slug, cfg, beats, onRequest, onBuy }) {
 
   const similar = useMemo(() => {
     if (!beat || !beats) return []
-    const score = (b) => b.tags.filter((t) => beat.tags.includes(t)).length * 10 - Math.abs((b.bpm || 0) - (beat.bpm || 0)) / 10
+    const shared = (k) => (b) => (b[k] || []).filter((t) => (beat[k] || []).includes(t)).length
+    const score = (b) => shared('tags')(b) * 10 + shared('moods')(b) * 6 + shared('instruments')(b) * 2 - Math.abs((b.bpm || 0) - (beat.bpm || 0)) / 10
     return beats.filter((b) => b.slug !== beat.slug).sort((a, b) => score(b) - score(a)).slice(0, 4)
   }, [beat, beats])
 
@@ -79,7 +81,13 @@ export default function Prod({ slug, cfg, beats, onRequest, onBuy }) {
             <div><dt>Tonalité</dt><dd>{beat.key || '–'}</dd></div>
             <div><dt>Durée</dt><dd>{duration ? fmtTime(duration) : '–'}</dd></div>
           </dl>
-          {beat.tags.length > 0 && <div className={styles.tags}>{beat.tags.map((t) => <span key={t} className="chip">{t}</span>)}</div>}
+          {(beat.tags.length > 0 || beat.moods?.length > 0 || beat.instruments?.length > 0) && (
+            <div className={styles.tags}>
+              {beat.tags.map((t) => <span key={t} className="chip">{t}</span>)}
+              {(beat.moods || []).map((m) => <span key={m} className={`chip ${styles.moodChip}`}>{moodLabel(m)}</span>)}
+              {(beat.instruments || []).map((i) => <span key={i} className={`chip ${styles.instrChip}`}>{instrumentLabel(i)}</span>)}
+            </div>
+          )}
 
           <div className={styles.wave}>
             <button className={styles.play} onClick={() => player.play(beat)} aria-label={playing ? 'Pause' : 'Lecture'}>

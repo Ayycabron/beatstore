@@ -1,4 +1,4 @@
-// Mini base de données JSON : { requests, links, orders, sold, users, studio }
+// Mini base de données JSON : { requests, links, orders, sold, users, studio, beatMeta }
 // Stockée dans Vercel Blob ou Dropbox si configuré (persistant même sur un hébergeur gratuit), sinon dans data/db.json.
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import path from 'node:path';
@@ -35,6 +35,7 @@ async function load() {
   db.sold ||= {};
   db.users ||= {};
   db.studio ||= [];
+  db.beatMeta ||= {}; // mots-clés envoyés par BeatPilot, par slug
   return db;
 }
 

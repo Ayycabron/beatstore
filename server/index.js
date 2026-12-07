@@ -3,7 +3,8 @@ import path from 'node:path';
 import { existsSync, readFileSync } from 'node:fs';
 import { randomUUID, timingSafeEqual, createHash } from 'node:crypto';
 import { config, site, licenses, ROOT, beatsSource, storageBackend } from './config.js';
-import { getBeats, findBeat, publicBeat, pipeFile, invalidateBeats } from './beats.js';
+import { getBeats, findBeat, publicBeat, pipeFile, invalidateBeats, parseBeatFilename } from './beats.js';
+import { cleanList } from '../shared/keywords.js';
 import * as store from './store.js';
 import { getPeaks, cachedPeaks } from './peaks.js';
 import { presignedUpload, deleteBlob, BEATS_PREFIX } from './blob.js';
@@ -345,10 +346,34 @@ admin.post('/beats/refresh', (req, res) => {
   res.json({ ok: true });
 });
 
+// Mots-clés d'une ou plusieurs prods (BeatPilot) : styles, ambiances, instruments, mots libres.
+// { fileName, genres, moods, instruments, keywords } ou { items: [...] }
+admin.put('/beats/meta', wrap(async (req, res) => {
+  const items = (Array.isArray(req.body?.items) ? req.body.items : [req.body]).slice(0, 500);
+  const clean = items
+    .filter((it) => typeof it?.fileName === 'string' && it.fileName.trim())
+    .map((it) => ({
+      slug: parseBeatFilename(it.fileName.slice(0, 200)).slug,
+      genres: cleanList(it.genres),
+      moods: cleanList(it.moods),
+      instruments: cleanList(it.instruments),
+      keywords: cleanList(it.keywords, 30),
+    }))
+    .filter((it) => it.slug);
+  if (!clean.length) return res.status(400).json({ error: 'Aucune prod reconnue (fileName manquant).' });
+  await store.update((d) => {
+    for (const { slug, ...meta } of clean) d.beatMeta[slug] = { ...meta, updatedAt: new Date().toISOString() };
+  });
+  invalidateBeats();
+  res.json({ ok: true, updated: clean.length });
+}));
+
 admin.delete('/beats/file', wrap(async (req, res) => {
   if (!requireBlob(res)) return;
   const { pathname } = beatFile(req.query.name);
   await deleteBlob(pathname);
+  const slug = parseBeatFilename(String(req.query.name)).slug;
+  await store.update((d) => { delete d.beatMeta[slug]; }).catch(() => undefined);
   invalidateBeats();
   res.json({ ok: true });
 }));

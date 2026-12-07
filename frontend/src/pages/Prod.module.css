@@ -23,6 +23,8 @@
 .facts dd { margin: 4px 0 0; font-family: var(--font-display); font-weight: 800; font-size: 28px; line-height: 1; }
 .tags { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 22px; }
 .tags :global(.chip) { cursor: default; }
+.tags .moodChip { --bc: var(--accent); color: var(--accent-soft); text-transform: none; font-family: var(--font-body); font-weight: 600; font-size: 14px; letter-spacing: 0; }
+.tags .instrChip { color: var(--text-3); text-transform: none; font-family: var(--font-body); font-weight: 500; font-size: 14px; letter-spacing: 0; }
 .wave { display: flex; align-items: center; gap: 16px; margin-bottom: 24px; }
 .wave > :last-child { flex: 1; min-width: 0; }
 .play { composes: cut from global; --bc: var(--text); --cut: 12px; width: 54px; height: 54px; flex-shrink: 0; display: grid; place-items: center; color: var(--text); cursor: pointer; }

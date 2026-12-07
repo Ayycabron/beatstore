@@ -3,6 +3,7 @@ import path from 'node:path';
 import { Readable } from 'node:stream';
 import { config, beatsSource, beatOverrides, licenses, collabList } from './config.js';
 import { detectCollabs } from '../shared/collabs.js';
+import { isMood, cleanList } from '../shared/keywords.js';
 import { dropbox, temporaryLink } from './dropbox.js';
 import { listBeatFiles, readBlob } from './blob.js';
 
@@ -35,6 +36,7 @@ export function parseBeatFilename(filename, collabs = collabList()) {
   let bpm = null;
   let key = null;
   const tags = [];
+  const moods = [];
   for (const part of rest) {
     const bpmMatch = part.match(/^(\d{2,3})\s*bpm$/i) || (!bpm && part.match(/^(\d{2,3})$/));
     if (bpmMatch && Number(bpmMatch[1]) >= 50 && Number(bpmMatch[1]) <= 220) {
@@ -43,12 +45,14 @@ export function parseBeatFilename(filename, collabs = collabList()) {
       key = part.charAt(0).toUpperCase() + part.slice(1);
     } else if (/^\d+(€|eur)?$/i.test(part)) {
       // ancien segment "prix" (ex: _30) : ignoré, les prix sont dans config/licenses.json
+    } else if (isMood(part)) {
+      moods.push(part.toLowerCase()); // « _DARK » dans le nom → ambiance, pas style
     } else {
       tags.push(part.toUpperCase().replace(/^HIPHOP$/, 'HIP-HOP'));
     }
   }
   // slug calculé sur le titre d'origine : l'adresse de la prod ne change pas si la collab est détectée après coup
-  return { title, slug: slugify((rawTitle || base).toUpperCase()), bpm, key, tags, collabs: [...found] };
+  return { title, slug: slugify((rawTitle || base).toUpperCase()), bpm, key, tags, moods, collabs: [...found] };
 }
 
 async function listEntries() {
@@ -83,12 +87,16 @@ export function invalidateBeats() {
   cache = null;
 }
 
-// Prods vendues en exclu depuis le site (paiement Stripe) : gardées dans la base, relues avec le catalogue.
+// Prods vendues en exclu depuis le site (paiement Stripe) et mots-clés envoyés par BeatPilot :
+// gardés dans la base, relus avec le catalogue.
 let soldOnline = {};
+let beatMeta = {};
 async function loadSoldOnline() {
   try {
     const { read } = await import('./store.js');
-    soldOnline = (await read()).sold || {};
+    const db = await read();
+    soldOnline = db.sold || {};
+    beatMeta = db.beatMeta || {};
   } catch (err) {
     console.error('[beats] ventes exclu illisibles :', err?.message || err);
   }
@@ -124,8 +132,14 @@ export async function getBeats({ includeSold = false } = {}) {
   return cache
     .map((b) => {
       const o = overrides[b.slug] || {};
+      const m = beatMeta[b.slug] || {};
+      const up = (t) => t.toUpperCase().replace(/^HIPHOP$/, 'HIP-HOP');
       return {
         ...b,
+        tags: cleanList([...b.tags, ...(m.genres || []).map(up)]),
+        moods: cleanList([...(m.moods || []), ...(b.moods || [])].map((x) => x.toLowerCase())),
+        instruments: cleanList(m.instruments || []),
+        keywords: cleanList(m.keywords || [], 30),
         exclusivePrice: o.exclusivePrice || exclusiveDefault?.price || null,
         sold: !!o.sold || !!soldOnline[b.slug],
         collabs: Array.isArray(o.collabs) ? o.collabs : b.collabs, // config/beats.json peut corriger la détection
@@ -148,6 +162,9 @@ export function publicBeat(b) {
     bpm: b.bpm,
     key: b.key,
     tags: b.tags,
+    moods: b.moods || [],
+    instruments: b.instruments || [],
+    keywords: b.keywords || [],
     collabs: b.collabs || [],
     featured: b.featured,
     exclusivePrice: b.exclusivePrice,

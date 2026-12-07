@@ -8,7 +8,10 @@ import Equalizer from './Equalizer.jsx'
 import { Play, Pause, Search, Download, Cart } from './Icons.jsx'
 import FavButton from './FavButton.jsx'
 import { navigate } from '../lib/router.jsx'
+import { moodLabel, instrumentLabel } from '../../../shared/keywords.js'
 import styles from './Tracklist.module.css'
+
+const fold = (s) => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
 
 const SORTS = {
   recent: ['Récentes', (a, b) => Number(b.featured) - Number(a.featured)],
@@ -20,21 +23,32 @@ const SORTS = {
 export default function Tracklist({ beats, onRequest, onBuy }) {
   const [query, setQuery] = useState('')
   const [tag, setTag] = useState('')
+  const [mood, setMood] = useState('')
   const [sort, setSort] = useState('recent')
 
-  const tags = useMemo(() => {
+  const count = (key) => {
     const counts = new Map()
-    beats.forEach((b) => b.tags.forEach((t) => counts.set(t, (counts.get(t) || 0) + 1)))
+    beats.forEach((b) => (b[key] || []).forEach((t) => counts.set(t, (counts.get(t) || 0) + 1)))
     return [...counts].sort((a, b) => b[1] - a[1])
-  }, [beats])
+  }
+  const tags = useMemo(() => count('tags'), [beats])
+  const moods = useMemo(() => count('moods'), [beats])
 
   const list = useMemo(() => {
-    const words = query.toLowerCase().split(/\s+/).filter(Boolean)
+    const words = fold(query).split(/\s+/).filter(Boolean)
     return beats
       .filter((b) => !tag || b.tags.includes(tag))
-      .filter((b) => words.every((w) => [b.title, b.key, b.bpm, ...b.tags, ...(b.collabs || [])].join(' ').toLowerCase().includes(w)))
+      .filter((b) => !mood || (b.moods || []).includes(mood))
+      .filter((b) => {
+        if (!words.length) return true
+        const hay = fold([
+          b.title, b.key, b.bpm && `${b.bpm} bpm`, ...b.tags, ...(b.collabs || []), ...(b.keywords || []),
+          ...(b.moods || []).flatMap((m) => [m, moodLabel(m)]), ...(b.instruments || []).flatMap((i) => [i, instrumentLabel(i)]),
+        ].filter(Boolean).join(' '))
+        return words.every((w) => hay.includes(w))
+      })
       .sort(SORTS[sort][1])
-  }, [beats, query, tag, sort])
+  }, [beats, query, tag, mood, sort])
 
   // Numéro fixe, quel que soit le tri
   const catalog = useMemo(() => new Map(beats.map((b, i) => [b.slug, i + 1])), [beats])
@@ -48,9 +62,10 @@ export default function Tracklist({ beats, onRequest, onBuy }) {
         <label className={styles.search}>
           <Search size={16} />
           <span className="visually-hidden">Rechercher</span>
-          <input type="search" placeholder="Titre, BPM, tonalité…" value={query} onChange={(e) => setQuery(e.target.value)} />
+          <input type="search" placeholder="Titre, style, ambiance, instrument, BPM…" value={query} onChange={(e) => setQuery(e.target.value)} />
         </label>
         <div className={styles.chips} role="group" aria-label="Filtrer par style">
+          <span className={styles.chipsLabel}>Style</span>
           <button className="chip" aria-pressed={!tag} onClick={() => setTag('')}>Tout <span className="count">{beats.length}</span></button>
           {tags.map(([t, n]) => (
             <button key={t} className="chip" aria-pressed={tag === t} onClick={() => setTag(tag === t ? '' : t)}>
@@ -61,6 +76,17 @@ export default function Tracklist({ beats, onRequest, onBuy }) {
         <select className={`input ${styles.sort}`} value={sort} onChange={(e) => setSort(e.target.value)} aria-label="Trier">
           {Object.entries(SORTS).map(([k, [label]]) => <option key={k} value={k}>{label}</option>)}
         </select>
+        {moods.length > 0 && (
+          <div className={`${styles.chips} ${styles.moodChips}`} role="group" aria-label="Filtrer par ambiance">
+            <span className={styles.chipsLabel}>Ambiance</span>
+            <button className="chip" aria-pressed={!mood} onClick={() => setMood('')}>Toutes</button>
+            {moods.map(([m, n]) => (
+              <button key={m} className="chip" aria-pressed={mood === m} onClick={() => setMood(mood === m ? '' : m)}>
+                {moodLabel(m)} <span className="count">{n}</span>
+              </button>
+            ))}
+          </div>
+        )}
       </div>
 
       <div className={styles.head} aria-hidden="true">
@@ -71,7 +97,7 @@ export default function Tracklist({ beats, onRequest, onBuy }) {
       </ol>
       {!list.length && (
         <div className={styles.empty}>
-          {beats.length ? <>Rien pour « {query || tag} ». <button className="btn btn-ghost btn-sm" onClick={() => { setQuery(''); setTag('') }}>Tout afficher</button></> : 'Les prods arrivent très bientôt.'}
+          {beats.length ? <>Rien pour « {[query, tag, mood && moodLabel(mood)].filter(Boolean).join(' + ')} ». <button className="btn btn-ghost btn-sm" onClick={() => { setQuery(''); setTag(''); setMood('') }}>Tout afficher</button></> : 'Les prods arrivent très bientôt.'}
         </div>
       )}
     </div>
@@ -105,6 +131,7 @@ const Row = memo(function Row({ beat, index, onRequest, onBuy }) {
         <div className={styles.tags}>
           {beat.collabs?.length > 0 && <span className={styles.collab}>× {beat.collabs.join(' × ')}</span>}
           {beat.tags.map((t) => <span key={t}>{t}</span>)}
+          {(beat.moods || []).slice(0, 2).map((m) => <span key={m} className={styles.mood}>{moodLabel(m)}</span>)}
           <span className={styles.mobileMeta}>{[beat.bpm && `${beat.bpm} BPM`, beat.key].filter(Boolean).join(' · ')}</span>
         </div>
       </div>
