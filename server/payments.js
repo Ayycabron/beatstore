@@ -51,6 +51,7 @@ export async function createCheckout({ beatSlug, licenseId, name, artist, email 
     mode: 'payment',
     locale: 'fr',
     billing_address_collection: 'required',
+    allow_promotion_codes: true, // codes promo créés dans Stripe → Produits → Coupons
     ...(email ? { customer_email: email } : {}),
     line_items: [{
       quantity: 1,
