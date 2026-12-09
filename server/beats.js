@@ -43,8 +43,9 @@ export function parseBeatFilename(filename, collabs = collabList()) {
     const bpmMatch = part.match(/^(\d{2,3})\s*bpm$/i) || (!bpm && part.match(/^(\d{2,3})$/));
     if (bpmMatch && Number(bpmMatch[1]) >= 50 && Number(bpmMatch[1]) <= 220) {
       bpm = Number(bpmMatch[1]);
-    } else if (/^[A-G](#|b|♯|♭)?(m|min|maj)?$/i.test(part)) {
-      key = part.charAt(0).toUpperCase() + part.slice(1).replace('♯', '#').replace('♭', 'b');
+    } else if (/^[A-G](#|b|♯|♭|s)?(m|min|maj)?$/.test(part) || /^[a-g](#|b|♯|♭)?(m|min|maj)?$/i.test(part)) {
+      // « Fsm » = F#m (le # ne peut pas être dans un nom de fichier stocké)
+      key = part.charAt(0).toUpperCase() + part.slice(1).replace(/^[s♯]/, '#').replace('♭', 'b');
     } else if (/^[A-G] (m|min|maj)?$/i.test(part)) {
       key = part.charAt(0).toUpperCase() + '#' + part.slice(2); // « F m » = F#m dont le # a été remplacé à l'envoi
     } else if (/^\d+(€|eur)?$/i.test(part)) {

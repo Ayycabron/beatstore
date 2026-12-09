@@ -349,8 +349,12 @@ function beatFile(name) {
   const type = FILE_TYPES[ext];
   // On nettoie plutôt que refuser : caractères interdits, points en tête, longueur.
   const stem = raw.slice(0, dot > 0 ? dot : raw.length)
-    .replace(/([A-G])#/g, '$1♯') // tonalité F#m → F♯m (le # couperait l'adresse du fichier)
-    .replace(/[\\/#?%\u0000-\u001f\u007f]+/g, ' ')
+    // Le stockage n'accepte que l'ASCII : tonalité F#m → « Fsm » (relu F#m), accents retirés (É → E)
+    .replace(/(^|_)\s*([A-G])\s*[#♯]\s*(m|min|maj)?\s*(?=_|$)/gi, '$1$2s$3')
+    .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .replace(/[œŒæÆ]/g, (c) => ({ 'œ': 'oe', 'Œ': 'OE', 'æ': 'ae', 'Æ': 'AE' })[c])
+    .replace(/[^\x20-\x7e]+/g, ' ')
+    .replace(/[\\/#?%]+/g, ' ')
     .replace(/\s+/g, ' ')
     .replace(/^[.\s]+/, '')
     .trim()
