@@ -3,6 +3,7 @@ import path from 'node:path';
 import { Readable } from 'node:stream';
 import { config, beatsSource, beatOverrides, licenses, collabList } from './config.js';
 import { detectCollabs } from '../shared/collabs.js';
+import { stripMe } from '../shared/me.js';
 import { isMood, cleanList } from '../shared/keywords.js';
 import { dropbox, temporaryLink } from './dropbox.js';
 import { listBeatFiles, readBlob } from './blob.js';
@@ -21,7 +22,8 @@ export const slugify = (s) =>
 // Convention : TITRE_140bpm_Am_TRAP.mp3  (tout après le titre est optionnel, dans n'importe quel ordre)
 // Collab : le nom d'un collaborateur (config/collabs.json) n'importe où, ex. « TITRE x KANDY_140bpm.mp3 »
 export function parseBeatFilename(filename, collabs = collabList()) {
-  const base = filename.replace(/\.[^.]+$/, '');
+  // « @to.hml », « prod theo hamel »… : c'est toi, pas un collab ni un style → retiré du nom
+  const base = stripMe(filename.replace(/\.[^.]+$/, ''));
   const [rawTitle, ...segments] = base.split('_').map((p) => p.trim()).filter(Boolean);
   const found = new Set();
   const inTitle = detectCollabs(rawTitle || base, collabs);
