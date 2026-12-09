@@ -1,6 +1,6 @@
 import { Link } from '../lib/router.jsx'
 import Tracklist from '../components/Tracklist.jsx'
-import LicenseCards from '../components/LicenseCards.jsx'
+import LicenseTable from '../components/LicenseTable.jsx'
 import Profile from '../components/Profile.jsx'
 import Reveal from '../components/Reveal.jsx'
 import StudioOffers from '../components/StudioOffers.jsx'
@@ -112,9 +112,9 @@ export default function Home({ cfg, beats, onRequest, onBuy }) {
         <section id="licences" className={`container ${styles.section}`}>
           <div className={styles.sectionHead}>
             <h2 className={`display ${styles.h2}`}>Licences</h2>
-            <Link to="/licences" className={styles.headLink}>Comparer en détail →</Link>
+            <Link to="/licences" className={styles.headLink}>Tous les droits →</Link>
           </div>
-          <LicenseCards licenses={lic} showPrices={site.showPricesOnSite} />
+          <LicenseTable licenses={lic} showPrices={site.showPricesOnSite} compact />
           <p className={styles.note}>{lic.note} Tu dépasses un plafond ? Tu passes à la licence du dessus en payant la différence.</p>
         </section>
       )}
