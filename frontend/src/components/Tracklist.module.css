@@ -73,3 +73,6 @@
   .fav { width: 32px; }
   .sort { flex: 1 1 auto; }
 }
+
+.more { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; padding-top: 24px; }
+.moreCount { font-family: var(--font-mono); font-weight: 700; font-size: 14px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text-3); }

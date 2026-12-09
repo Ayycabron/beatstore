@@ -13,6 +13,8 @@ import CatalogFilters from './CatalogFilters.jsx'
 import { matches, fromQuery, toQuery } from '../lib/filters.js'
 import styles from './Tracklist.module.css'
 
+const PAGE = 10
+
 const SORTS = {
   recent: ['Récentes', (a, b) => Number(b.featured) - Number(a.featured)],
   bpmAsc: ['BPM ↑', (a, b) => (a.bpm || 0) - (b.bpm || 0)],
@@ -24,6 +26,7 @@ export default function Tracklist({ beats, onRequest, onBuy }) {
   // Filtres repris de l'adresse (?style=TRAP&mood=Sombre&bpm=120-140…) : un lien filtré se partage
   const [filters, setFilters] = useState(() => fromQuery(window.location.search))
   const [sort, setSort] = useState('recent')
+  const [shown, setShown] = useState(PAGE)
 
   useEffect(() => {
     const url = window.location.pathname + toQuery(filters) + window.location.hash
@@ -31,6 +34,9 @@ export default function Tracklist({ beats, onRequest, onBuy }) {
   }, [filters])
 
   const list = useMemo(() => beats.filter((b) => matches(b, filters)).sort(SORTS[sort][1]), [beats, filters, sort])
+  // 10 par 10 : on repart des 10 premières dès que les filtres ou le tri changent
+  useEffect(() => setShown(PAGE), [filters, sort])
+  const visible = list.slice(0, shown)
 
   // Un tag cliqué dans une ligne devient un filtre
   const addFilter = useCallback((id, v) => {
@@ -52,8 +58,16 @@ export default function Tracklist({ beats, onRequest, onBuy }) {
         <span>N°</span><span /><span>Titre</span><span /><span>BPM</span><span>Ton.</span><span>Durée</span><span />
       </div>
       <ol className={styles.list}>
-        {list.map((b) => <Row key={b.slug} beat={b} index={catalog.get(b.slug) - 1} onRequest={onRequest} onBuy={onBuy} onTag={addFilter} />)}
+        {visible.map((b) => <Row key={b.slug} beat={b} index={catalog.get(b.slug) - 1} onRequest={onRequest} onBuy={onBuy} onTag={addFilter} />)}
       </ol>
+      {list.length > shown && (
+        <div className={styles.more}>
+          <button className="btn btn-lg" onClick={() => setShown((n) => n + PAGE)}>
+            Voir {Math.min(PAGE, list.length - shown)} de plus
+          </button>
+          <span className={styles.moreCount}>{shown} sur {list.length}</span>
+        </div>
+      )}
       {!list.length && (
         <div className={styles.empty}>
           {beats.length
