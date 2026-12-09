@@ -47,9 +47,9 @@ Ces droits s'exercent dans les limites suivantes :
 
 | Droit | Ce que la licence autorise |
 |---|---|
-| Streams audio (toutes plateformes cumulées) | 250 000 |
+| Streams audio (toutes plateformes cumulées) | 500 000 |
 | Clips vidéo | 2 |
-| Vues vidéo cumulées | 250 000 |
+| Vues vidéo cumulées | 500 000 |
 | Ventes physiques et téléchargements payants | Non (réservé à l'Exclusivité) |
 | Diffusion radio / TV | Oui |
 | Concerts et showcases, y compris payants | Oui |

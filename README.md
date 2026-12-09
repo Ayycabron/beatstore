@@ -19,7 +19,7 @@ Tout est en WAV, aucun MP3 vendu. Prix et plafonds dans `config/licenses.json` (
 | Licence | Prix | Streams | Clips | Ventes physiques | Radio | Stems |
 |---|---|---|---|---|---|---|
 | WAV | 50 € | 100 000 | 1 | non | non | non |
-| Premium | 80 € | 250 000 | 2 | non | oui | non |
+| Premium | 80 € | 500 000 | 2 | non | oui | non |
 | Illimitée (recommandée) | 180 € | illimités | illimités | oui | oui | oui |
 | Exclusivité | sur offre, dès 280 € | tout illimité + synchro + Content ID, prod retirée | | | | |
 | Synchro & contenus | dès 120 € (devis) | pub, film, YouTube, podcast, jeu (sans voix) | | | | |

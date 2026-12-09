@@ -33,9 +33,9 @@
       "files": ["Fichier WAV 24 bits sans tag vocal"],
       "durationYears": 10,
       "limits": {
-        "streams": 250000,
+        "streams": 500000,
         "videos": 2,
-        "videoViews": 250000,
+        "videoViews": 500000,
         "sales": 0,
         "radio": true,
         "live": true,
