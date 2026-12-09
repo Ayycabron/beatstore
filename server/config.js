@@ -53,14 +53,19 @@ export const config = {
   },
   // Signature des liens de connexion : AUTH_SECRET, sinon dérivé du mot de passe admin
   authSecret: env.AUTH_SECRET || (env.ADMIN_PASSWORD ? `admin:${env.ADMIN_PASSWORD}` : ''),
-  smtp: {
-    host: env.SMTP_HOST || '',
-    port: Number(env.SMTP_PORT) || 465,
-    user: env.SMTP_USER || '',
+  smtp: (() => {
+    // Valeurs collées dans Vercel : espaces, retours à la ligne, guillemets, « smtp:// » ou « :465 » retirés
+    const clean = (v) => String(v || '').trim().replace(/^["']+|["']+$/g, '').trim();
+    let host = clean(env.SMTP_HOST).replace(/^[a-z]+:\/\//i, '').replace(/\/.*$/, '').replace(/\s+/g, '').toLowerCase();
+    let port = Number(clean(env.SMTP_PORT)) || 0;
+    const m = host.match(/^(.*):(\d+)$/);
+    if (m) { host = m[1]; port ||= Number(m[2]); }
+    const user = clean(env.SMTP_USER).replace(/\s+/g, '');
+    let pass = clean(env.SMTP_PASS);
     // Gmail affiche le mot de passe d'application avec des espaces : on les retire
-    pass: /gmail\.com$/i.test(env.SMTP_HOST || '') ? (env.SMTP_PASS || '').replace(/\s+/g, '') : env.SMTP_PASS || '',
-    from: env.MAIL_FROM || env.SMTP_USER || '',
-  },
+    if (/gmail\.com$/.test(host)) pass = pass.replace(/\s+/g, '');
+    return { host, port: port || 465, user, pass, from: clean(env.MAIL_FROM) || user };
+  })(),
 };
 
 export const hasDropbox = !!(config.dropbox.refreshToken || config.dropbox.accessToken);
