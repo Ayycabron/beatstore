@@ -32,7 +32,7 @@ const env = process.env;
 export const config = {
   port: Number(env.PORT) || 3000,
   siteUrl: (env.SITE_URL || (env.VERCEL_PROJECT_PRODUCTION_URL && `https://${env.VERCEL_PROJECT_PRODUCTION_URL}`) || `http://localhost:${Number(env.PORT) || 3000}`).replace(/\/$/, ''),
-  adminPassword: env.ADMIN_PASSWORD || '',
+  adminPassword: (env.ADMIN_PASSWORD || '').trim(),
   producerEmail: env.PRODUCER_EMAIL || '',
   paymentInfo: env.PAYMENT_INFO || '',
   dropbox: {

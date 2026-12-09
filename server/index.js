@@ -294,7 +294,7 @@ app.put('/api/me/favorites', requireUser, wrap(async (req, res) => {
 const digest = (s) => createHash('sha256').update(String(s)).digest();
 function requireAdmin(req, res, next) {
   if (!config.adminPassword) return res.status(503).json({ error: 'ADMIN_PASSWORD n\'est pas défini sur le serveur.' });
-  const token = (req.get('authorization') || '').replace(/^Bearer\s+/i, '');
+  const token = (req.get('authorization') || '').replace(/^Bearer\s+/i, '').trim();
   if (!token || !timingSafeEqual(digest(token), digest(config.adminPassword))) return res.status(401).json({ error: 'Mot de passe incorrect.' });
   next();
 }
