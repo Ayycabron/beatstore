@@ -319,10 +319,21 @@ admin.get('/beats', wrap(async (req, res) => {
 // Nom de fichier simple : pas de dossier, MP3 ou image de cover.
 const FILE_TYPES = { mp3: 'audio/mpeg', jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp' };
 function beatFile(name) {
-  const fileName = String(name || '').trim();
-  const type = FILE_TYPES[fileName.split('.').pop().toLowerCase()];
-  if (!type || !fileName || fileName.length > 200 || /[\\/#?\u0000-\u001f]/.test(fileName) || fileName.startsWith('.')) {
-    const err = new Error('Nom de fichier refusé (MP3 ou image, sans dossier).');
+  const raw = String(name || '').trim();
+  const dot = raw.lastIndexOf('.');
+  const ext = dot > 0 ? raw.slice(dot + 1).toLowerCase() : '';
+  const type = FILE_TYPES[ext];
+  // On nettoie plutôt que refuser : caractères interdits, points en tête, longueur.
+  const stem = raw.slice(0, dot > 0 ? dot : raw.length)
+    .replace(/[\\/#?%\u0000-\u001f\u007f]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .replace(/^[.\s]+/, '')
+    .trim()
+    .slice(0, 180)
+    .trim();
+  const fileName = `${stem}.${ext}`;
+  if (!type || !stem) {
+    const err = new Error(`Nom de fichier refusé : « ${raw.slice(0, 120)} » (il faut un .mp3 ou une image).`);
     err.status = 400;
     throw err;
   }
