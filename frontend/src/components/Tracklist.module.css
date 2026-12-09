@@ -39,6 +39,7 @@
 .tags .tagBtn:not(.mood) + .tagBtn:not(.mood)::before { content: '/ '; display: inline-block; margin-right: 0.25em; color: var(--text-3); }
 .mood { text-transform: none; color: var(--text-2); }
 .mood::before { content: '· '; }
+.mood:first-child::before { content: none; }
 .collab { color: var(--accent-soft); margin-right: 4px; }
 .mobileMeta { display: none; text-transform: none; }
 .mobileMeta::before { content: '— '; }

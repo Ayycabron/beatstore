@@ -6,12 +6,13 @@ export const MOODS = {
   dark: 'Sombre', warm: 'Chaleureux', bright: 'Lumineux', melodic: 'Mélodique', dreamy: 'Rêveur',
   mellow: 'Doux', hard: 'Hard', energetic: 'Énergique', groovy: 'Groovy', chill: 'Chill', sad: 'Triste',
   emotional: 'Émotionnel', epic: 'Épique', aggressive: 'Agressif', romantic: 'Romantique', happy: 'Joyeux',
-  sombre: 'Sombre', triste: 'Triste', melancolique: 'Mélancolique', 'mélancolique': 'Mélancolique',
+  heavy: 'Lourd', nostalgic: 'Nostalgique', sombre: 'Sombre', triste: 'Triste', melancolique: 'Mélancolique', 'mélancolique': 'Mélancolique',
 }
 
 export const INSTRUMENTS = {
   guitare: 'Guitare', guitar: 'Guitare', piano: 'Piano', flute: 'Flûte', bells: 'Cloches', voice: 'Voix',
   keys: 'Claviers', brass: 'Cuivres', strings: 'Cordes', trompette: 'Trompette', trumpet: 'Trompette',
+  rhodes: 'Rhodes', acoustic: 'Acoustique', horns: 'Cuivres', violon: 'Violon', violin: 'Violon', 'voice pad': 'Nappes vocales', drums: 'Batterie', '808': '808',
   synth: 'Synthé', bass: 'Basse', organ: 'Orgue', sax: 'Saxophone', choir: 'Chœurs', pluck: 'Pluck', pad: 'Nappes',
 }
 

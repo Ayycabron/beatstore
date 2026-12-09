@@ -3,6 +3,11 @@
   "collabs": [
     { "name": "Staruski", "aliases": ["Kandy"] },
     { "name": "Freaky Joe", "aliases": ["FreakyJoe"] },
-    { "name": "Achille", "aliases": [] }
+    { "name": "Achille", "aliases": [] },
+    { "name": "Gasy", "aliases": [] },
+    { "name": "Djins", "aliases": [] },
+    { "name": "Noa.ghs", "aliases": ["noa ghs", "noaghs"] },
+    { "name": "Ynsontrack", "aliases": ["yns on track"] },
+    { "name": "RS", "aliases": [] }
   ]
 }

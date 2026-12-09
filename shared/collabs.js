@@ -56,10 +56,10 @@ export function creditFor(creditLine, collabs) {
 export function cleanTitle(text) {
   const raw = String(text || '');
   const out = raw
+    .replace(/@[\w.\-]*/g, ' ') // @pseudo, et « prod@ » quand la signature collée a déjà été retirée
     .replace(/[([][^)\]]*\bprod(?:uced)?\b[^)\]]*[)\]]/gi, ' ') // (prod. X) / [prod by X]
     .replace(/(^|\s)(?:prod(?:uced)?\.?(?:\s*by\b)?)\s.*$/i, ' ') // « prod by X » jusqu'à la fin
     .replace(/(^|\s)prod(?:uced)?\.?\s*$/i, ' ') // « prod » tout seul à la fin
-    .replace(/@[\w.\-]+/g, ' ') // @pseudo
     .replace(/\(\s*\d{1,2}\s*\)|\(\s*\)|\[\s*\]/g, ' ') // (1), (), []
     .replace(/\s{2,}/g, ' ')
     .replace(/^[\s\-–—|·,&+x]+(?=\s|$)|(?:\s+(?:x|feat\.?|ft\.?|w\/|avec|&|\+)|[\s\-–—|·,&+])+$/gi, '')

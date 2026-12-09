@@ -349,6 +349,7 @@ function beatFile(name) {
   const type = FILE_TYPES[ext];
   // On nettoie plutôt que refuser : caractères interdits, points en tête, longueur.
   const stem = raw.slice(0, dot > 0 ? dot : raw.length)
+    .replace(/([A-G])#/g, '$1♯') // tonalité F#m → F♯m (le # couperait l'adresse du fichier)
     .replace(/[\\/#?%\u0000-\u001f\u007f]+/g, ' ')
     .replace(/\s+/g, ' ')
     .replace(/^[.\s]+/, '')
