@@ -20,10 +20,22 @@ export async function testMail(to) {
   try {
     await transport.verify();
   } catch (err) {
-    const auth = /auth|535|534|credentials|password/i.test(String(err?.message));
-    throw Object.assign(new Error(auth
-      ? 'Connexion refusée par le serveur mail : vérifie SMTP_USER et SMTP_PASS (pour Gmail, un mot de passe d\'application, pas ton mot de passe habituel).'
-      : `Serveur mail injoignable : vérifie SMTP_HOST et SMTP_PORT (${err?.message || err}).`), { status: 502 });
+    const msg = String(err?.message || err);
+    const auth = /auth|535|534|credentials|password/i.test(msg);
+    if (!auth) throw Object.assign(new Error(`Serveur mail injoignable : vérifie SMTP_HOST et SMTP_PORT (${msg}).`), { status: 502 });
+    // Diagnostic sans rien révéler : adresse masquée, longueur du mot de passe
+    const { user, pass, host } = config.smtp;
+    const masked = user.replace(/^(.).*?(.)?@/, (_, a, b) => `${a}•••${b || ''}@`);
+    const gmail = /gmail\.com$/.test(host);
+    const hints = [];
+    if (gmail && !/@/.test(user)) hints.push('SMTP_USER doit être l\'adresse Gmail complète (…@gmail.com)');
+    if (gmail && pass.length !== 16) hints.push(`SMTP_PASS fait ${pass.length} caractères : un mot de passe d'application Google en fait 16`);
+    if (/534|5\.7\.9|application-specific/i.test(msg)) hints.push('Google exige un mot de passe d\'application (ton mot de passe habituel ne marche pas)');
+    else if (/535|5\.7\.8|not accepted/i.test(msg)) hints.push('Google refuse ce couple adresse / mot de passe : recrée un mot de passe d\'application pour CE compte');
+    throw Object.assign(new Error(
+      `Connexion refusée par le serveur mail (compte ${masked || '?'}). ` +
+      (hints.length ? hints.join(' · ') + '.' : 'Vérifie SMTP_USER et SMTP_PASS.') +
+      ` Détail : ${msg.split('\n')[0].slice(0, 160)}`), { status: 502 });
   }
   await transport.sendMail({
     from: config.smtp.from,
