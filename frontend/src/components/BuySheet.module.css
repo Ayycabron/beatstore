@@ -30,3 +30,9 @@
 .offer b { display: block; color: var(--text); font-family: var(--font-display); font-size: 18px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.03em; margin-bottom: 2px; }
 .buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 @media (max-width: 560px) { .buttons { grid-template-columns: 1fr; } }
+
+.from { font-size: 12px; font-weight: 700; color: var(--text-3); text-transform: uppercase; letter-spacing: 0.04em; margin-right: 2px; }
+.offerForm { display: flex; flex-direction: column; gap: 14px; }
+.amount { position: relative; }
+.amount input { padding-right: 40px; font-family: var(--font-display); font-size: 24px; font-weight: 800; }
+.amount span { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); font-family: var(--font-display); font-size: 22px; font-weight: 800; color: var(--text-2); pointer-events: none; }

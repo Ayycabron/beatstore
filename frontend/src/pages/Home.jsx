@@ -18,18 +18,25 @@ export default function Home({ cfg, beats, onRequest, onBuy }) {
   const prices = lic?.licenses.filter((l) => l.price && !l.sync) || []
   const minPrice = prices.length ? Math.min(...prices.map((l) => l.price)) : 50
   const exclu = lic?.licenses.find((l) => l.exclusive)
-  const excluLabel = exclu?.priceLabel?.replace(' à ', '–')
+  const excluLabel = exclu?.offer ? `sur offre, dès ${exclu.price} €` : exclu?.priceLabel?.replace(' à ', '–')
+  const payments = !!cfg?.payments?.enabled
   const placements = (site.spotify?.tracks || []).map(spotifyEmbed).filter(Boolean)
 
-  const steps = [
-    ['Écoute', 'Tout le catalogue, en entier, sans compte.'],
-    ['Laisse ton e-mail', 'Tu reçois la prod par WeTransfer pour écrire dessus.'],
-    ['Choisis ta licence', `WAV dès ${minPrice} €, contrat à ton nom.`],
-  ]
+  const steps = payments
+    ? [
+        ['Écoute', 'Tout le catalogue, en entier, sans compte.'],
+        ['Choisis ta licence', `WAV dès ${minPrice} €, contrat à ton nom.`],
+        ['Reçois les fichiers', `WAV (et pistes selon la licence) par e-mail sous ${site.replyDelay || '24 h'}.`],
+      ]
+    : [
+        ['Écoute', 'Tout le catalogue, en entier, sans compte.'],
+        ['Laisse ton e-mail', 'Tu reçois la prod par WeTransfer pour écrire dessus.'],
+        ['Choisis ta licence', `WAV dès ${minPrice} €, contrat à ton nom.`],
+      ]
   const facts = [
     ['WAV', `dès ${minPrice} €`],
     ...(excluLabel ? [['Exclu', excluLabel]] : []),
-    ...(cfg?.payments?.enabled && site.offer ? [['Offre', `${site.offer.buy} achetées = ${site.offer.free} offerte`]] : [['MP3', 'jamais vendu']]),
+    ...(payments && site.offer ? [['Offre', `${site.offer.buy} achetées = ${site.offer.free} offerte`]] : [['MP3', 'jamais vendu']]),
     ['Réponse', `sous ${site.replyDelay || '24 h'}`],
   ]
 
@@ -141,7 +148,9 @@ export default function Home({ cfg, beats, onRequest, onBuy }) {
         <div className={styles.cta}>
           <h2 className={`display ${styles.ctaTitle}`}>Une exclu <em>?</em></h2>
           <div className={styles.ctaSide}>
-            <p>Choisis la prod, coche « Intéressé par l'exclu » dans le formulaire. On en parle par e-mail. {excluLabel && <>Exclusivité : {excluLabel}, la prod est retirée du catalogue.</>}</p>
+            {payments && exclu?.offer
+              ? <p>Sur la prod, clique « Acheter » puis « Faire une offre » sur l'Exclusivité : tu proposes ton prix, dès {exclu.price} €. Si j'accepte, tu reçois le lien de paiement et la prod sort du catalogue.</p>
+              : <p>Choisis la prod, coche « Intéressé par l'exclu » dans le formulaire. On en parle par e-mail. {excluLabel && <>Exclusivité : {excluLabel}, la prod est retirée du catalogue.</>}</p>}
             <Link to="/#catalogue" className="btn btn-primary btn-lg">Choisir une prod →</Link>
           </div>
         </div>

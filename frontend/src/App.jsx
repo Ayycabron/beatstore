@@ -18,6 +18,7 @@ const Admin = lazy(() => import('./pages/admin/Admin.jsx'))
 const Prod = lazy(() => import('./pages/Prod.jsx'))
 const Merci = lazy(() => import('./pages/Merci.jsx'))
 const Commande = lazy(() => import('./pages/Commande.jsx'))
+const Offre = lazy(() => import('./pages/Offre.jsx'))
 const Compte = lazy(() => import('./pages/Compte.jsx'))
 const Connexion = lazy(() => import('./pages/Connexion.jsx'))
 const Cgv = lazy(() => import('./pages/Cgv.jsx'))
@@ -40,7 +41,7 @@ export default function App() {
   }, [])
 
   useEffect(() => {
-    if (path.startsWith('/prod/') || path.startsWith('/commande/')) return // titre posé par la page
+    if (path.startsWith('/prod/') || path.startsWith('/commande/') || path.startsWith('/offre/')) return // titre posé par la page
     const page = TITLES[path] || (path.startsWith('/admin') ? 'Admin' : null)
     document.title = page ? `${page} · Prods` : 'Prods · Écoute & licences'
   }, [path, cfg])
@@ -60,6 +61,7 @@ export default function App() {
   else if (path === '/compte') page = <Compte cfg={cfg} beats={beats} />
   else if (path === '/connexion') page = <Connexion />
   else if (path.startsWith('/commande/')) page = <Commande id={decodeURIComponent(path.slice(10))} />
+  else if (path.startsWith('/offre/')) page = <Offre id={decodeURIComponent(path.slice(7))} />
   else if (path.startsWith('/prod/')) page = <Prod key={path} slug={decodeURIComponent(path.slice(6))} cfg={cfg} beats={beats} onRequest={request} onBuy={buy} />
   else page = <Home cfg={cfg} beats={beats} onRequest={request} onBuy={buy} />
 

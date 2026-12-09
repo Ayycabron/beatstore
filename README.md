@@ -18,12 +18,13 @@ Tout est en WAV, aucun MP3 vendu. Prix et plafonds dans `config/licenses.json` (
 
 | Licence | Prix | Streams | Clips | Ventes physiques | Radio | Stems |
 |---|---|---|---|---|---|---|
-| WAV Standard | 50 € | 100 000 | 1 | non | non | non |
-| WAV Premium | 80 € | 500 000 | 3 | non | oui | non |
-| Trackout | 120 € | 1 000 000 | illimités | non | oui | oui |
-| Pro | 180 € | 3 000 000 | illimités | non | oui | oui |
-| Exclusivité | 250 à 400 € | tout illimité (ventes physiques incluses) + synchro + Content ID, prod retirée | | | | |
+| WAV | 50 € | 100 000 | 1 | non | non | non |
+| Premium | 80 € | 250 000 | 2 | non | oui | non |
+| Illimitée (recommandée) | 180 € | illimités | illimités | oui | oui | oui |
+| Exclusivité | sur offre, dès 280 € | tout illimité + synchro + Content ID, prod retirée | | | | |
 | Synchro & contenus | dès 120 € (devis) | pub, film, YouTube, podcast, jeu (sans voix) | | | | |
+
+**Offres d'exclu** : le rappeur clique « Acheter » → Exclusivité → propose son prix (minimum : `price` de la licence exclusive, ou `exclusivePrice` de la prod dans `config/beats.json` si plus haut). Tu reçois un e-mail ; dans l'admin, onglet **Offres**, tu acceptes, contre-proposes un autre prix ou refuses. S'il est accepté, il reçoit un lien de paiement valable 7 jours ; au paiement la prod sort du catalogue et les autres offres sur la prod sont closes.
 
 Contrats vierges : `contrats/*.md` et `contrats/pdf/*.pdf` (régénérer avec `npm run contrats` après une modif des licences). Le texte complet est aussi visible publiquement sur `/licences`.
 

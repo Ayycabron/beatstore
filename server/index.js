@@ -1,7 +1,7 @@
 import express from 'express';
 import path from 'node:path';
 import { existsSync, readFileSync } from 'node:fs';
-import { randomUUID, timingSafeEqual, createHash } from 'node:crypto';
+import { randomUUID, randomBytes, timingSafeEqual, createHash } from 'node:crypto';
 import { config, site, licenses, ROOT, beatsSource, storageBackend } from './config.js';
 import { getBeats, findBeat, publicBeat, pipeFile, invalidateBeats, parseBeatFilename } from './beats.js';
 import { cleanList } from '../shared/keywords.js';
@@ -9,9 +9,9 @@ import * as store from './store.js';
 import { getPeaks, cachedPeaks } from './peaks.js';
 import { presignedUpload, deleteBlob, BEATS_PREFIX } from './blob.js';
 import { sendMail, mailReady, testMail } from './mailer.js';
-import { producerNotification, clientAck, clientLink, clientOffers, clientDelivery, loginLink, producerStudio, clientStudioAck, esc, USAGES } from './emails.js';
+import { producerNotification, clientAck, clientLink, clientOffers, clientDelivery, loginLink, producerStudio, clientStudioAck, esc, USAGES, producerOffer, clientOfferAck, clientOfferAccepted, clientOfferRefused } from './emails.js';
 import { studioPrice } from '../shared/studio.js';
-import { createCheckout, fulfill, handleWebhook, publicOrder, paymentsEnabled, buyable, priceFor, priceCart, MAX_ITEMS } from './payments.js';
+import { createCheckout, createOfferCheckout, fulfill, handleWebhook, publicOrder, paymentsEnabled, buyable, priceFor, priceCart, MAX_ITEMS } from './payments.js';
 import { authReady, loginToken, sessionToken, emailFromLogin, requireUser } from './accounts.js';
 
 const app = express();
@@ -242,6 +242,81 @@ app.get('/api/orders/:id', wrap(async (req, res) => {
   const o = await orderByKey(req.params.id, req.query.k);
   if (!o) return res.status(404).json({ error: 'Commande introuvable.' });
   res.set('Cache-Control', 'private, no-store').json(publicOrder(o));
+}));
+
+// ----------------------------------------------------------------------------
+// Offres d'exclu : le rappeur propose un prix (minimum = prix de l'exclu), tu réponds depuis l'admin
+// ----------------------------------------------------------------------------
+const OFFER_DAYS = 7; // validité du lien de paiement après acceptation
+const excluLicense = () => licenses.licenses.find((l) => l.exclusive && l.offer);
+const publicOffer = (o) => ({
+  id: o.id, beat: o.beat, beatTitle: o.beatTitle, amount: o.amount, acceptedAmount: o.acceptedAmount || null,
+  status: o.status === 'accepted' && new Date(o.expiresAt).getTime() < Date.now() ? 'expired' : o.status,
+  expiresAt: o.expiresAt || null, name: o.name, artist: o.artist, createdAt: o.createdAt,
+});
+async function offerByKey(id, key) {
+  const o = (await store.read()).offers.find((x) => x.id === String(id));
+  const ok = o && typeof key === 'string' && key.length === o.key.length && timingSafeEqual(Buffer.from(key), Buffer.from(o.key));
+  return ok ? o : null;
+}
+
+app.post('/api/offers', wrap(async (req, res) => {
+  const b = req.body || {};
+  if (b.website) return res.json({ ok: true }); // honeypot
+  const lic = excluLicense();
+  if (!lic || !paymentsEnabled()) return res.status(503).json({ error: 'Les offres d\'exclu ne sont pas ouvertes pour le moment.' });
+  const email = clean(b.email, 160).toLowerCase();
+  const name = clean(b.name, 80);
+  if (!EMAIL_RE.test(email)) return res.status(400).json({ error: 'Adresse e-mail invalide.' });
+  if (name.length < 3) return res.status(400).json({ error: 'Indique ton nom complet (il figurera sur le contrat).' });
+  if (!b.consent) return res.status(400).json({ error: 'Merci de cocher la case de consentement.' });
+  const beat = await findBeat(clean(b.beat, 120));
+  if (!beat || beat.sold) return res.status(404).json({ error: 'Cette prod n\'est plus disponible.' });
+  const min = priceFor(lic, beat);
+  const amount = Math.round(Number(String(b.amount).replace(',', '.')));
+  if (!Number.isFinite(amount) || amount < min) return res.status(400).json({ error: `L'offre minimum pour cette exclu est de ${min} €.` });
+  if (amount > 100000) return res.status(400).json({ error: 'Montant trop élevé : contacte-moi directement.' });
+  if (rateLimited(req.ip, 'offer', 6)) return res.status(429).json({ error: 'Trop d\'offres envoyées, réessaie dans une heure.' });
+
+  const offer = {
+    id: randomUUID().slice(0, 8).toUpperCase(),
+    key: randomBytes(16).toString('hex'),
+    createdAt: new Date().toISOString(),
+    beat: beat.slug,
+    beatTitle: beat.title,
+    amount,
+    email,
+    name,
+    artist: clean(b.artist, 80),
+    message: clean(b.message, 1000),
+    status: 'new',
+    history: [],
+  };
+  await store.update((d) => { d.offers.unshift(offer); });
+  res.json({ ok: true, amount });
+
+  const jobs = [sendMail({ to: email, ...clientOfferAck(offer) })];
+  if (config.producerEmail) jobs.push(sendMail({ to: config.producerEmail, ...producerOffer(offer) }));
+  for (const r of await Promise.allSettled(jobs)) if (r.status === 'rejected') console.error('[mail] échec :', r.reason?.message || r.reason);
+}));
+
+app.get('/api/offers/:id', wrap(async (req, res) => {
+  const o = await offerByKey(req.params.id, req.query.k);
+  if (!o) return res.status(404).json({ error: 'Offre introuvable.' });
+  const beat = await findBeat(o.beat);
+  res.set('Cache-Control', 'private, no-store').json({ ...publicOffer(o), available: !!beat && !beat.sold, license: excluLicense() || null });
+}));
+
+app.post('/api/offers/:id/pay', wrap(async (req, res) => {
+  if (!paymentsEnabled()) return res.status(503).json({ error: 'Le paiement en ligne n\'est pas encore activé.' });
+  const o = await offerByKey(req.params.id, req.body?.k);
+  if (!o) return res.status(404).json({ error: 'Offre introuvable.' });
+  const st = publicOffer(o).status;
+  if (st === 'paid') return res.status(409).json({ error: 'Cette offre est déjà payée.' });
+  if (st === 'expired') return res.status(410).json({ error: 'Le lien de paiement a expiré : refais une offre ou réponds à l\'e-mail.' });
+  if (st !== 'accepted') return res.status(409).json({ error: 'Cette offre n\'a pas (encore) été acceptée.' });
+  if (!req.body?.acceptContract || !req.body?.waiveWithdrawal) return res.status(400).json({ error: 'Coche les deux cases pour continuer.' });
+  res.json(await createOfferCheckout(o, originOf(req)));
 }));
 
 // ----------------------------------------------------------------------------
@@ -522,6 +597,54 @@ admin.post('/orders/:id/deliver', wrap(async (req, res) => {
       x.history.push({ at: new Date().toISOString(), action: 'delivered', url });
     }
   });
+  res.json({ ok: true });
+}));
+
+admin.get('/offers', wrap(async (req, res) => {
+  const db = await store.read();
+  res.json({ offers: db.offers.map((o) => ({ ...publicOffer(o), email: o.email, message: o.message, history: o.history, order: o.order || null, key: o.key })) });
+}));
+
+async function updateOffer(id, fn) {
+  let out = null;
+  await store.update((d) => {
+    const o = d.offers.find((x) => x.id === id);
+    if (o) out = fn(o) || o;
+  });
+  return out;
+}
+
+// Accepter (au prix proposé) ou contre-proposer (autre montant) : le rappeur reçoit le lien de paiement.
+admin.post('/offers/:id/accept', wrap(async (req, res) => {
+  const amount = req.body?.amount == null || req.body.amount === '' ? null : Math.round(Number(req.body.amount));
+  if (amount !== null && (!Number.isFinite(amount) || amount < 1 || amount > 100000)) return res.status(400).json({ error: 'Montant invalide.' });
+  const message = clean(req.body?.message, 2000);
+  const now = new Date();
+  let err = null;
+  const o = await updateOffer(req.params.id, (x) => {
+    if (['paid', 'closed'].includes(x.status)) { err = 'Offre déjà payée ou prod vendue.'; return; }
+    x.acceptedAmount = amount ?? x.amount;
+    x.status = 'accepted';
+    x.expiresAt = new Date(now.getTime() + OFFER_DAYS * 864e5).toISOString();
+    x.history.push({ at: now.toISOString(), action: x.acceptedAmount === x.amount ? 'accepted' : 'counter', amount: x.acceptedAmount });
+  });
+  if (!o) return res.status(404).json({ error: 'Offre introuvable.' });
+  if (err) return res.status(409).json({ error: err });
+  await sendMail({ to: o.email, ...clientOfferAccepted(o, message) });
+  res.json({ ok: true });
+}));
+
+admin.post('/offers/:id/refuse', wrap(async (req, res) => {
+  const message = clean(req.body?.message, 2000);
+  let err = null;
+  const o = await updateOffer(req.params.id, (x) => {
+    if (x.status === 'paid') { err = 'Offre déjà payée.'; return; }
+    x.status = 'refused';
+    x.history.push({ at: new Date().toISOString(), action: 'refused' });
+  });
+  if (!o) return res.status(404).json({ error: 'Offre introuvable.' });
+  if (err) return res.status(409).json({ error: err });
+  if (req.body?.notify !== false) await sendMail({ to: o.email, ...clientOfferRefused(o, message) });
   res.json({ ok: true });
 }));
 

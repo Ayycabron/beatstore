@@ -25,6 +25,7 @@ export default function Cgv({ cfg }) {
         <section>
           <h2>Prix et paiement</h2>
           <p>Les prix sont indiqués en euros, toutes taxes comprises ({legal.vatMention || 'TVA selon le régime du vendeur'}). Le paiement se fait en ligne par carte bancaire via Stripe ; le site ne voit ni ne garde tes données de carte. La commande est ferme à la validation du paiement.</p>
+          <p>L'exclusivité se vend sur offre : tu proposes un prix (au moins le minimum affiché). Si elle est acceptée, ou si je te fais une contre-offre, tu reçois un lien de paiement valable 7 jours. Une offre n'engage à rien tant qu'elle n'est pas payée, et la prod reste en vente jusque-là : le premier paiement l'emporte.</p>
         </section>
         <section>
           <h2>Livraison</h2>

@@ -14,7 +14,7 @@ export default function Licences({ cfg }) {
         <Reveal as="span" className="eyebrow">Licences</Reveal>
         <Reveal as="h1" delay={80} className={`display ${styles.h1}`}>Choisis ta<br /><span className="accent-word">licence.</span></Reveal>
         <Reveal as="p" delay={160} className={styles.lead}>
-          Tu écoutes, tu reçois la prod, puis tu prends la licence qui colle à ce que tu vas en faire. {lic.note}
+          Tu écoutes, tu prends la licence qui colle à ce que tu vas en faire, tu reçois les fichiers et ton contrat. {lic.note}
         </Reveal>
       </section>
 

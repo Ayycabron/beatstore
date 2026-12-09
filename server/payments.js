@@ -30,14 +30,15 @@ export function stripe() {
 
 const fail = (status, message) => Object.assign(new Error(message), { status });
 
-/** Licences vendables en ligne : toutes sauf la synchro (sur devis). */
-export const buyable = (l) => !l.sync && l.price;
+/** Licences vendables au panier : toutes sauf la synchro (sur devis) et l'exclu (sur offre). */
+export const buyable = (l) => !l.sync && !l.offer && l.price;
 
 /** Prix d'une licence pour une prod (l'exclu suit le prix réglé pour la prod). */
 export function priceFor(license, beat) {
   if (license.exclusive) {
     const p = Number(beat.exclusivePrice) || license.price;
-    return Math.min(Math.max(p, license.price), license.priceMax || p);
+    // Sur offre : c'est le minimum accepté
+    return license.offer ? Math.max(p, license.price) : Math.min(Math.max(p, license.price), license.priceMax || p);
   }
   return license.price;
 }
@@ -115,6 +116,36 @@ export async function createCheckout({ items, name, artist, email }, origin) {
     },
     success_url: `${origin}/merci?session_id={CHECKOUT_SESSION_ID}`,
     cancel_url: `${origin}/?panier=1`,
+  });
+  return { url: session.url };
+}
+
+/** Paiement d'une offre d'exclu acceptée : une seule ligne, au prix accepté. */
+export async function createOfferCheckout(offer, origin) {
+  const license = licenses.licenses.find((l) => l.exclusive);
+  const beat = await findBeat(offer.beat);
+  if (!license || !beat || beat.sold) throw fail(409, 'Cette prod n\'est plus disponible en exclusivité.');
+  const item = { beat, license, pay: offer.acceptedAmount };
+  const session = await stripe().checkout.sessions.create({
+    mode: 'payment',
+    locale: 'fr',
+    billing_address_collection: 'required',
+    customer_email: offer.email,
+    line_items: [{
+      quantity: 1,
+      price_data: {
+        currency: 'eur',
+        unit_amount: Math.round(offer.acceptedAmount * 100),
+        product_data: { name: `« ${beat.title} » · Licence ${license.name}`, description: 'Exclusivité : WAV + pistes, prod retirée du catalogue.' },
+      },
+    }],
+    metadata: { name: offer.name, artist: offer.artist || '', offer: offer.id, ...packItems([item]) },
+    payment_intent_data: { description: `${beat.title} · ${license.name} (offre ${offer.id})` },
+    custom_text: {
+      submit: { message: 'En payant, tu acceptes le contrat de licence exclusive et tu demandes la livraison immédiate : tu renonces donc au droit de rétractation (art. L221-28 13° du Code de la consommation).' },
+    },
+    success_url: `${origin}/merci?session_id={CHECKOUT_SESSION_ID}`,
+    cancel_url: `${origin}/offre/${offer.id}?k=${offer.key}`,
   });
   return { url: session.url };
 }
@@ -203,7 +234,17 @@ export async function fulfill(sessionId) {
         },
         history: [{ at: new Date().toISOString(), action: 'paid' }],
       };
-      if (l.license.exclusive) d.sold[l.slug] = { at: createdAt, order: o.id };
+      if (l.license.exclusive) {
+        d.sold[l.slug] = { at: createdAt, order: o.id };
+        // Offres d'exclu : celle-ci est payée, les autres sur la même prod sont closes
+        for (const of of d.offers || []) {
+          if (of.beat !== l.slug || ['paid', 'refused', 'closed'].includes(of.status)) continue;
+          const mineOffer = of.id === m.offer;
+          of.status = mineOffer ? 'paid' : 'closed';
+          if (mineOffer) of.order = o.id;
+          (of.history ||= []).push({ at: createdAt, action: mineOffer ? 'paid' : 'closed:sold', order: o.id });
+        }
+      }
       // La demande liée (même e-mail, même prod) passe en « vendue »
       const req = d.requests.find((r) => r.beat === l.slug && r.email === email && r.status !== 'sold');
       if (req) {

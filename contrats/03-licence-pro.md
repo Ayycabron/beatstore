@@ -1,5 +1,5 @@
 # CONTRAT DE LICENCE NON EXCLUSIVE D'EXPLOITATION
-## Licence « Trackout (WAV + pistes) » : prod « ____________________ »
+## Licence « Illimitée » : prod « ____________________ »
 
 **Entre les soussignés :**
 
@@ -48,10 +48,10 @@ Ces droits s'exercent dans les limites suivantes :
 
 | Droit | Ce que la licence autorise |
 |---|---|
-| Streams audio (toutes plateformes cumulées) | 1 000 000 |
+| Streams audio (toutes plateformes cumulées) | Illimité |
 | Clips vidéo | Illimité |
-| Vues vidéo cumulées | 1 000 000 |
-| Ventes physiques et téléchargements payants | Non (réservé à l'Exclusivité) |
+| Vues vidéo cumulées | Illimité |
+| Ventes physiques et téléchargements payants | Illimité |
 | Diffusion radio / TV | Oui |
 | Concerts et showcases, y compris payants | Oui |
 | Pistes séparées (stems) | Oui |
@@ -70,7 +70,7 @@ La licence est consentie pour le **monde entier**, pour une durée de **10 ans**
 
 ## Article 5 : Prix et paiement
 
-En contrepartie des droits concédés, le Licencié verse au Producteur la somme forfaitaire de **120 €** (TVA non applicable, art. 293 B du CGI), payable en une fois par ____________________ avant toute livraison.
+En contrepartie des droits concédés, le Licencié verse au Producteur la somme forfaitaire de **180 €** (TVA non applicable, art. 293 B du CGI), payable en une fois par ____________________ avant toute livraison.
 
 Cette somme ne remplace pas la rémunération du Producteur au titre de ses droits d'auteur gérés par la SACEM (article 7), qui reste proportionnelle aux recettes d'exploitation, conformément à l'article L.131-4 du Code de la propriété intellectuelle.
 

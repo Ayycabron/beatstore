@@ -51,6 +51,7 @@
 .lFeat { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 13px; color: var(--text-2); }
 .lFeat li::before { content: '— '; color: var(--accent-soft); }
 .lPrice { font-family: var(--font-display); font-weight: 900; font-size: 30px; white-space: nowrap; }
+.lPrice small { font-size: 13px; font-weight: 700; color: var(--text-3); text-transform: uppercase; letter-spacing: 0.04em; }
 .exclu { --bc: var(--accent); }
 .exclu .lName b { color: var(--accent-soft); }
 

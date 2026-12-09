@@ -31,7 +31,7 @@ function splitPrice(label) {
   return [m[2].replace(/\s*à\s*/, '–').trim(), m[3] || '', m[1] ? 'dès' : '']
 }
 
-export default function LicenseCards({ licenses, showPrices = true, featured = 'premium' }) {
+export default function LicenseCards({ licenses, showPrices = true, featured = 'pro' }) {
   return (
     <div className={styles.grid}>
       {licenses.licenses.map((l, i) => {
@@ -41,7 +41,7 @@ export default function LicenseCards({ licenses, showPrices = true, featured = '
           <Reveal key={l.id} className={cls} delay={i * 60}>
             <div className={styles.top}>
               <h3>{l.name}</h3>
-              {l.id === featured && <span className="pill">Le plus pris</span>}
+              {l.id === featured && <span className="pill">Recommandée</span>}
               {l.exclusive && <span className="pill pill-soft">1 seul acheteur</span>}
             </div>
             {showPrices && l.priceLabel && (

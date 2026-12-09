@@ -37,6 +37,7 @@ async function load() {
   db.studio ||= [];
   db.beatMeta ||= {}; // mots-clés envoyés par BeatPilot, par slug
   db.beatEdits ||= {}; // corrections faites dans l'admin (titre, collabs, styles, ambiances)
+  db.offers ||= []; // offres d'exclu proposées par les rappeurs
   return db;
 }
 

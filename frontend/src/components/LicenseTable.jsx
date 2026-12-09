@@ -23,7 +23,7 @@ const ROWS = [
 ]
 
 /** Comparatif des licences en tableau. compact = moins de lignes (accueil). */
-export default function LicenseTable({ licenses, showPrices = true, featured = 'premium', compact = false }) {
+export default function LicenseTable({ licenses, showPrices = true, featured = 'pro', compact = false }) {
   const list = (licenses?.licenses || []).filter((l) => !l.sync)
   const sync = (licenses?.licenses || []).find((l) => l.sync)
   const rows = ROWS.filter((r) => !compact || r[2])
@@ -38,7 +38,7 @@ export default function LicenseTable({ licenses, showPrices = true, featured = '
               <th scope="col" className={styles.corner}><span className="visually-hidden">Ce que tu peux faire</span></th>
               {list.map((l) => (
                 <th scope="col" key={l.id} className={cls(l)}>
-                  {l.id === featured && <span className={`pill ${styles.tag}`}>Le plus pris</span>}
+                  {l.id === featured && <span className={`pill ${styles.tag}`}>Recommandée</span>}
                   {l.exclusive && <span className={`pill pill-soft ${styles.tag}`}>1 seul acheteur</span>}
                   <span className={styles.name}>{l.name}</span>
                   {showPrices && l.priceLabel && <span className={styles.price}>{l.priceLabel}</span>}

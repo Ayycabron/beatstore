@@ -1,5 +1,5 @@
 # CONTRAT DE LICENCE NON EXCLUSIVE D'EXPLOITATION
-## Licence « WAV Standard » : prod « ____________________ »
+## Licence « WAV » : prod « ____________________ »
 
 **Entre les soussignés :**
 

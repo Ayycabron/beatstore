@@ -244,3 +244,70 @@ export function clientStudioAck(r) {
   const text = `Salut,\n\nBien reçu ta demande de ${r.offerName}. Je te réponds sous ${site.replyDelay}.\n\n${rows.map(([k, v]) => `${k} : ${v}`).join('\n')}\n\n${site.producerName}`;
   return { subject: `Ta demande de ${r.offerName.toLowerCase()} est bien reçue`, html, text, replyTo: config.producerEmail || undefined };
 }
+
+// ----------------------------------------------------------------------------
+// Offres d'exclu : le rappeur propose un prix, tu acceptes (ou contre-proposes) ou refuses
+// ----------------------------------------------------------------------------
+export const offerUrl = (o) => `${config.siteUrl}/offre/${o.id}?k=${o.key}`;
+
+export function producerOffer(o) {
+  const rows = [
+    ['Prod', o.beatTitle],
+    ['Offre', euros(o.amount)],
+    ['Nom', o.name],
+    ['Nom d\'artiste', o.artist],
+    ['E-mail', o.email],
+    ['Message', o.message],
+  ].filter(([, val]) => val);
+  const html = layout(`
+<p style="margin-top:0;font-size:18px"><b>💰 Offre d'exclu : ${esc(euros(o.amount))} pour « ${esc(o.beatTitle)} »</b></p>
+<table cellpadding="6" style="border-collapse:collapse;font-size:14px">${rows
+    .map(([k, val]) => `<tr><td style="color:#77738a;vertical-align:top">${esc(k)}</td><td><b>${esc(val)}</b></td></tr>`)
+    .join('')}</table>
+<p>Accepte, propose un autre prix ou refuse depuis l'admin (onglet Offres). S'il est accepté, il reçoit le lien de paiement.</p>
+<p>${button(`${config.siteUrl}/admin`, 'Répondre à l\'offre')}</p>`);
+  const text = `Offre d'exclu : ${euros(o.amount)} pour « ${o.beatTitle} »\n\n${rows.map(([k, val]) => `${k} : ${val}`).join('\n')}\n\nRéponds depuis l'admin (onglet Offres) : ${config.siteUrl}/admin`;
+  return { subject: `💰 Offre ${euros(o.amount)} : ${o.beatTitle} · ${o.artist || o.name}`, html, text, replyTo: o.email };
+}
+
+export function clientOfferAck(o) {
+  const hi = firstName(o) ? `Salut ${esc(firstName(o))},` : 'Salut,';
+  const html = layout(`
+<p style="margin-top:0">${hi}</p>
+<p>Bien reçu ton offre de <b>${esc(euros(o.amount))}</b> pour l'exclusivité de <b>« ${esc(o.beatTitle)} »</b>.</p>
+<p>Je te réponds sur cette adresse sous ${esc(site.replyDelay)} maximum. Si j'accepte, tu reçois un lien de paiement sécurisé : la prod est à toi dès que c'est réglé, et elle sort du catalogue.</p>
+<p style="font-size:13px;color:#77738a">Tant que l'offre n'est pas payée, la prod reste en vente. Pense à vérifier tes spams.</p>
+<p>${esc(site.producerName)}</p>`);
+  const text = `Bien reçu ton offre de ${euros(o.amount)} pour l'exclusivité de « ${o.beatTitle} ». Réponse sous ${site.replyDelay} maximum ; si j'accepte, tu reçois un lien de paiement.\n\n${site.producerName}`;
+  return { subject: `Ton offre pour « ${o.beatTitle} » est bien reçue`, html, text, replyTo: config.producerEmail || undefined };
+}
+
+export function clientOfferAccepted(o, message) {
+  const hi = firstName(o) ? `Salut ${esc(firstName(o))},` : 'Salut,';
+  const counter = o.acceptedAmount !== o.amount;
+  const until = new Date(o.expiresAt).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' });
+  const html = layout(`
+<p style="margin-top:0">${hi}</p>
+<p>${counter
+    ? `Pour l'exclusivité de <b>« ${esc(o.beatTitle)} »</b>, je te propose <b>${esc(euros(o.acceptedAmount))}</b> (ton offre : ${esc(euros(o.amount))}).`
+    : `C'est validé : l'exclusivité de <b>« ${esc(o.beatTitle)} »</b> est à toi pour <b>${esc(euros(o.acceptedAmount))}</b>.`}</p>
+${message ? `<p style="border-left:3px solid ${ACCENT};padding-left:12px">${esc(message).replace(/\n/g, '<br>')}</p>` : ''}
+<p>${button(offerUrl(o), counter ? 'Accepter et payer' : 'Payer et réserver la prod')}</p>
+<p style="font-size:13px;color:#77738a">Lien valable jusqu'au ${esc(until)}. Premier payé, premier servi : tant que ce n'est pas réglé, quelqu'un d'autre peut acheter l'exclu.<br>${esc(offerUrl(o))}</p>
+<p>${esc(site.producerName)}</p>`);
+  const text = `${counter ? `Je te propose ${euros(o.acceptedAmount)} pour l'exclusivité de « ${o.beatTitle} » (ton offre : ${euros(o.amount)}).` : `C'est validé : l'exclusivité de « ${o.beatTitle} » pour ${euros(o.acceptedAmount)}.`}\n${message ? `\n${message}\n` : ''}\nPaiement : ${offerUrl(o)}\nValable jusqu'au ${until}.\n\n${site.producerName}`;
+  return { subject: counter ? `Contre-offre pour « ${o.beatTitle} » : ${euros(o.acceptedAmount)}` : `✅ Offre acceptée : « ${o.beatTitle} »`, html, text, replyTo: config.producerEmail || undefined };
+}
+
+export function clientOfferRefused(o, message) {
+  const hi = firstName(o) ? `Salut ${esc(firstName(o))},` : 'Salut,';
+  const html = layout(`
+<p style="margin-top:0">${hi}</p>
+<p>Merci pour ton offre de ${esc(euros(o.amount))} sur <b>« ${esc(o.beatTitle)} »</b>. Je ne peux pas l'accepter pour l'exclusivité.</p>
+${message ? `<p style="border-left:3px solid ${ACCENT};padding-left:12px">${esc(message).replace(/\n/g, '<br>')}</p>` : ''}
+<p>Tu peux refaire une offre plus haute, ou prendre une licence (dès la version WAV) pour sortir ton son sur cette prod.</p>
+<p>${button(`${config.siteUrl}/prod/${o.beat}`, 'Voir la prod')}</p>
+<p>${esc(site.producerName)}</p>`);
+  const text = `Merci pour ton offre de ${euros(o.amount)} sur « ${o.beatTitle} ». Je ne peux pas l'accepter pour l'exclusivité.${message ? `\n\n${message}` : ''}\n\nTu peux refaire une offre ou prendre une licence : ${config.siteUrl}/prod/${o.beat}\n\n${site.producerName}`;
+  return { subject: `Ton offre pour « ${o.beatTitle} »`, html, text, replyTo: config.producerEmail || undefined };
+}

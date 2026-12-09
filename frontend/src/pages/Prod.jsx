@@ -51,6 +51,8 @@ export default function Prod({ slug, cfg, beats, onRequest, onBuy }) {
 
   const duration = live || beat.duration || peaks?.duration
   const options = (cfg?.licenses?.licenses || []).filter(buyable)
+  const exclu = (cfg?.licenses?.licenses || []).find((l) => l.exclusive && l.offer)
+  const listed = [...options, ...(exclu ? [exclu] : [])]
   const share = async () => {
     const url = window.location.href
     try {
@@ -106,7 +108,7 @@ export default function Prod({ slug, cfg, beats, onRequest, onBuy }) {
         </div>
       </section>
 
-      {site?.showPricesOnSite && options.length > 0 && (
+      {site?.showPricesOnSite && listed.length > 0 && (
         <section className={styles.block}>
           <div className={styles.blockHead}>
             <h2 className={`display ${styles.h2}`}>Licences</h2>
@@ -114,12 +116,14 @@ export default function Prod({ slug, cfg, beats, onRequest, onBuy }) {
           </div>
           {payments && site?.offer && <p className={styles.offer}><b>{offerLabel(site.offer)}</b> 3 prods dans le panier : la moins chère est offerte (hors exclu).</p>}
           <ol className={styles.licenses}>
-            {options.map((l) => (
+            {listed.map((l) => (
               <li key={l.id} className={l.exclusive ? styles.exclu : ''}>
                 <div className={styles.lName}><b>{l.name}</b><small>{l.exclusive ? 'WAV + pistes · retirée du catalogue' : l.limits.stems ? 'WAV + pistes' : 'WAV'}</small></div>
                 <ul className={styles.lFeat}>{licenseFeatures(l).filter(([, ok]) => ok).slice(0, 3).map(([f]) => <li key={f}>{f}</li>)}</ul>
-                <span className={styles.lPrice}>{euros(priceFor(l, beat))}</span>
-                {payments
+                <span className={styles.lPrice}>{l.offer && <small>dès </small>}{euros(priceFor(l, beat))}</span>
+                {payments && l.offer
+                  ? <button className="btn btn-sm" onClick={() => onBuy(beat, l.id)}>Faire une offre</button>
+                  : payments
                   ? <button className={`btn btn-sm ${inCart === l.id ? 'btn-primary' : ''}`} onClick={() => (inCart === l.id ? cart.show() : cart.add(beat, l.id))}>{inCart === l.id ? <><Check size={14} /> Au panier</> : 'Ajouter'}</button>
                   : <button className="btn btn-sm" onClick={() => onRequest(beat)}>Demander</button>}
               </li>

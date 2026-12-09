@@ -4,7 +4,7 @@
   "licenses": [
     {
       "id": "wav",
-      "name": "WAV Standard",
+      "name": "WAV",
       "pitch": "Pour sortir un premier son proprement.",
       "price": 50,
       "priceLabel": "50 €",
@@ -25,17 +25,17 @@
     },
     {
       "id": "premium",
-      "name": "WAV Premium",
-      "pitch": "Pour un single que tu vas vraiment pousser.",
+      "name": "Premium",
+      "pitch": "Pour un single que tu vas pousser, radio comprise.",
       "price": 80,
       "priceLabel": "80 €",
       "exclusive": false,
       "files": ["Fichier WAV 24 bits sans tag vocal"],
       "durationYears": 10,
       "limits": {
-        "streams": 500000,
-        "videos": 3,
-        "videoViews": 500000,
+        "streams": 250000,
+        "videos": 2,
+        "videoViews": 250000,
         "sales": 0,
         "radio": true,
         "live": true,
@@ -45,40 +45,19 @@
       }
     },
     {
-      "id": "trackout",
-      "name": "Trackout (WAV + pistes)",
-      "pitch": "Les pistes séparées pour un mix studio.",
-      "price": 120,
-      "priceLabel": "120 €",
-      "exclusive": false,
-      "files": ["Fichier WAV 24 bits sans tag vocal", "Pistes séparées (stems) en WAV"],
-      "durationYears": 10,
-      "limits": {
-        "streams": 1000000,
-        "videos": null,
-        "videoViews": 1000000,
-        "sales": 0,
-        "radio": true,
-        "live": true,
-        "stems": true,
-        "sync": false,
-        "contentId": false
-      }
-    },
-    {
       "id": "pro",
-      "name": "Pro",
-      "pitch": "Jusqu'à 3 millions de streams. Au-delà, tu passes en exclu.",
+      "name": "Illimitée",
+      "pitch": "Tout en illimité, avec les pistes séparées pour ton mix. Zéro limite à surveiller.",
       "price": 180,
       "priceLabel": "180 €",
       "exclusive": false,
       "files": ["Fichier WAV 24 bits sans tag vocal", "Pistes séparées (stems) en WAV"],
       "durationYears": 10,
       "limits": {
-        "streams": 3000000,
+        "streams": null,
         "videos": null,
-        "videoViews": 3000000,
-        "sales": 0,
+        "videoViews": null,
+        "sales": null,
         "radio": true,
         "live": true,
         "stems": true,
@@ -89,10 +68,9 @@
     {
       "id": "exclusive",
       "name": "Exclusivité",
-      "pitch": "La prod est à toi seul, retirée du catalogue.",
-      "price": 250,
-      "priceMax": 400,
-      "priceLabel": "250 à 400 €",
+      "pitch": "La prod est à toi seul, retirée du catalogue. Fais ton offre.",
+      "price": 280,
+      "priceLabel": "Sur offre · dès 280 €",
       "exclusive": true,
       "files": ["Fichier WAV 24 bits sans tag vocal", "Pistes séparées (stems) en WAV"],
       "durationYears": null,
@@ -106,7 +84,8 @@
         "stems": true,
         "sync": true,
         "contentId": true
-      }
+      },
+      "offer": true
     },
     {
       "id": "sync",
