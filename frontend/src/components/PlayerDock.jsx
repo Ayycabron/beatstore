@@ -64,7 +64,7 @@ export default function PlayerDock({ onRequest, onBuy }) {
             <button className={`btn btn-sm btn-primary ${styles.cta}`} onClick={() => onBuy(beat)} aria-label={`Acheter ${beat.title}`}>
               <Cart size={15} /> <span className={styles.ctaLabel}>Acheter</span>
             </button>
-          ) : (
+          ) : onRequest && (
             <button className={`btn btn-sm btn-primary ${styles.cta}`} onClick={() => onRequest(beat)} aria-label={`Recevoir ${beat.title}`}>
               <Download size={15} /> <span className={styles.ctaLabel}>Recevoir</span>
             </button>

@@ -117,9 +117,11 @@ const Row = memo(function Row({ beat, index, onRequest, onBuy, onTag }) {
       <span className={`mono ${styles.meta}`}>{duration ? fmtTime(duration) : '–'}</span>
       <span className={styles.action}>
         <FavButton beat={beat} className={styles.fav} />
-        <button className={`btn btn-sm ${onBuy ? 'btn-ghost' : ''} ${styles.get}`} aria-label={`Recevoir ${beat.title}`} onClick={(e) => { e.stopPropagation(); onRequest(beat) }}>
-          <span className={styles.getIcon}><Download size={15} /></span><span className={styles.getLabel}>Recevoir</span>
-        </button>
+        {onRequest && (
+          <button className={`btn btn-sm ${onBuy ? 'btn-ghost' : ''} ${styles.get}`} aria-label={`Recevoir ${beat.title}`} onClick={(e) => { e.stopPropagation(); onRequest(beat) }}>
+            <span className={styles.getIcon}><Download size={15} /></span><span className={styles.getLabel}>Recevoir</span>
+          </button>
+        )}
         {onBuy && (
           <button className={`btn btn-sm ${styles.get} ${styles.buy}`} aria-label={`Acheter ${beat.title}`} onClick={(e) => { e.stopPropagation(); onBuy(beat) }}>
             <span className={styles.getIcon}><Cart size={15} /></span><span className={styles.getLabel}>Acheter</span>

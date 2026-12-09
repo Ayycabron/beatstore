@@ -94,6 +94,8 @@ const clean = (s, max = 200) => String(s ?? '').trim().slice(0, max);
 app.post('/api/requests', wrap(async (req, res) => {
   const b = req.body || {};
   if (b.website) return res.json({ ok: true }); // honeypot : les robots remplissent ce champ caché
+  // Paiement en ligne actif : les fichiers ne s'obtiennent qu'en achetant
+  if (paymentsEnabled()) return res.status(410).json({ error: 'Les prods s\'obtiennent maintenant à l\'achat : choisis une licence avec le bouton Acheter.' });
   const email = clean(b.email, 160).toLowerCase();
   if (!EMAIL_RE.test(email)) return res.status(400).json({ error: 'Adresse e-mail invalide.' });
   if (!b.consent) return res.status(400).json({ error: 'Merci de cocher la case de consentement.' });

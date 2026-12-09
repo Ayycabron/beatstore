@@ -47,6 +47,8 @@ export default function App() {
 
   const payments = !!cfg?.payments?.enabled
   const buy = payments ? (beat, license) => setBuying({ beat, license }) : null
+  // Paiement actif : plus de demande gratuite, on achète pour recevoir les fichiers
+  const request = payments ? null : setRequesting
   const isAdmin = path.startsWith('/admin')
   let page
   if (isAdmin) page = <Admin cfg={cfg} />
@@ -58,8 +60,8 @@ export default function App() {
   else if (path === '/compte') page = <Compte cfg={cfg} beats={beats} />
   else if (path === '/connexion') page = <Connexion />
   else if (path.startsWith('/commande/')) page = <Commande id={decodeURIComponent(path.slice(10))} />
-  else if (path.startsWith('/prod/')) page = <Prod key={path} slug={decodeURIComponent(path.slice(6))} cfg={cfg} beats={beats} onRequest={setRequesting} onBuy={buy} />
-  else page = <Home cfg={cfg} beats={beats} onRequest={setRequesting} onBuy={buy} />
+  else if (path.startsWith('/prod/')) page = <Prod key={path} slug={decodeURIComponent(path.slice(6))} cfg={cfg} beats={beats} onRequest={request} onBuy={buy} />
+  else page = <Home cfg={cfg} beats={beats} onRequest={request} onBuy={buy} />
 
   return (
     <>
@@ -67,8 +69,8 @@ export default function App() {
       {error && <div className="container"><p role="alert" style={{ color: 'var(--danger)' }}>Le serveur ne répond pas ({error}).</p></div>}
       <Suspense fallback={<main style={{ minHeight: '70vh' }} />}>{page}</Suspense>
       <Footer site={cfg?.site} />
-      {!isAdmin && <PlayerDock onRequest={setRequesting} onBuy={buy} />}
-      {requesting && <RequestSheet beat={requesting} usages={cfg?.usages} site={cfg?.site} onClose={() => setRequesting(null)} />}
+      {!isAdmin && <PlayerDock onRequest={request} onBuy={buy} />}
+      {requesting && !payments && <RequestSheet beat={requesting} usages={cfg?.usages} site={cfg?.site} onClose={() => setRequesting(null)} />}
       {payments && !isAdmin && <CartToast />}
       {payments && cartOpen && <CartSheet beats={beats} licenses={cfg?.licenses} site={cfg?.site} />}
       {buying && <BuySheet beat={buying.beat} initial={buying.license} licenses={cfg?.licenses} site={cfg?.site} onClose={() => setBuying(null)} />}

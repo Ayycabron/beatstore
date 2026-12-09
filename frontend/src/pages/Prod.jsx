@@ -98,11 +98,11 @@ export default function Prod({ slug, cfg, beats, onRequest, onBuy }) {
 
           <div className={styles.actions}>
             {payments && <button className="btn btn-primary btn-lg" onClick={() => onBuy(beat)}>Acheter{options.length ? ` · dès ${euros(Math.min(...options.map((l) => priceFor(l, beat))))}` : ''}</button>}
-            <button className={`btn btn-lg ${payments ? 'btn-ghost' : 'btn-primary'}`} onClick={() => onRequest(beat)}><Download size={16} /> Recevoir la prod</button>
+            {!payments && <button className="btn btn-lg btn-primary" onClick={() => onRequest(beat)}><Download size={16} /> Recevoir la prod</button>}
             <FavButton beat={beat} label />
             <button className={`btn btn-ghost btn-lg ${styles.share}`} onClick={share}>{copied ? <><Check size={16} /> Lien copié</> : <><Share size={16} /> Partager</>}</button>
           </div>
-          <p className={styles.note}>Écoute uniquement sur le site. Les fichiers arrivent par e-mail après la demande ou l'achat.</p>
+          <p className={styles.note}>Écoute uniquement sur le site. {payments ? 'Les fichiers arrivent par e-mail après l\'achat.' : 'Les fichiers arrivent par e-mail après la demande.'}</p>
         </div>
       </section>
 
