@@ -6,7 +6,7 @@ import {
 import styles from './CatalogFilters.module.css'
 
 /** Barre de filtres du catalogue (façon Splice) : recherche, menus par facette, pastilles actives. */
-export default function CatalogFilters({ beats, filters: f, setFilters, sort, setSort, sorts, total }) {
+export default function CatalogFilters({ beats, filters: f, setFilters, sort, setSort, sorts }) {
   const [open, setOpen] = useState(null)
   const root = useRef(null)
   const set = (patch) => setFilters((cur) => ({ ...cur, ...patch }))
@@ -56,7 +56,7 @@ export default function CatalogFilters({ beats, filters: f, setFilters, sort, se
               key={o.value} type="button" className={`chip ${styles.opt} ${id === 'style' ? '' : styles.soft}`}
               aria-pressed={f[id].includes(o.value)} onClick={() => toggle(id, o.value)}
             >
-              {f[id].includes(o.value) && <Check size={13} />}{o.value} <span className="count">{o.count}</span>
+              {f[id].includes(o.value) && <Check size={13} />}{o.value}
             </button>
           ))}
         </div>
@@ -80,9 +80,8 @@ export default function CatalogFilters({ beats, filters: f, setFilters, sort, se
             <button
               key={n} type="button" className={`${styles.note} ${n.includes('#') ? styles.sharp : ''}`}
               aria-pressed={on} disabled={!on && !notes[n]} onClick={() => toggle('notes', n)}
-              title={`${notes[n]} prod(s)`}
             >
-              {n}<small>{notes[n] || ''}</small>
+              {n}
             </button>
           )
         })}
@@ -119,7 +118,6 @@ export default function CatalogFilters({ beats, filters: f, setFilters, sort, se
         </select>
       </div>
       <div className={styles.active} aria-live="polite">
-        <span className={styles.total}>{total} prod{total > 1 ? 's' : ''}</span>
         {pills.map((p) => (
           <button key={p.k} type="button" className={styles.pill} onClick={p.off} aria-label={`Retirer le filtre ${p.label}`}>
             {p.label} <Close size={12} />

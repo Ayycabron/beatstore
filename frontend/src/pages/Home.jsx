@@ -19,7 +19,6 @@ export default function Home({ cfg, beats, onRequest, onBuy }) {
   const minPrice = prices.length ? Math.min(...prices.map((l) => l.price)) : 50
   const exclu = lic?.licenses.find((l) => l.exclusive)
   const excluLabel = exclu?.priceLabel?.replace(' à ', '–')
-  const count = beats?.length ?? 0
   const placements = (site.spotify?.tracks || []).map(spotifyEmbed).filter(Boolean)
 
   const steps = [
@@ -47,7 +46,7 @@ export default function Home({ cfg, beats, onRequest, onBuy }) {
             <Profile site={site} />
           </Reveal>
           <Reveal delay={180} className={styles.heroText}>
-            <span className="eyebrow">Catalogue — {String(count).padStart(2, '0')} prods</span>
+            <span className="eyebrow">Catalogue</span>
             <p className={styles.lead}>{site.tagline}</p>
             <div className={styles.ctas}>
               <Link to="/#catalogue" className="btn btn-primary btn-lg">Écouter ↓</Link>
@@ -64,7 +63,6 @@ export default function Home({ cfg, beats, onRequest, onBuy }) {
       <section id="catalogue" className={`container ${styles.section}`}>
         <div className={styles.sectionHead}>
           <h2 className={`display ${styles.h2}`}>Catalogue</h2>
-          <span className={styles.count}>({String(count).padStart(2, '0')})</span>
         </div>
         {beats ? <Tracklist beats={beats} onRequest={onRequest} onBuy={onBuy} /> : <div className={styles.listSkeleton} />}
       </section>
@@ -74,7 +72,6 @@ export default function Home({ cfg, beats, onRequest, onBuy }) {
         <section id="spotify" className={`container ${styles.section}`}>
           <div className={styles.sectionHead}>
             <h2 className={`display ${styles.h2}`}>{site.spotify.title || 'Sortis sur Spotify'}</h2>
-            <span className={styles.count}>({String(placements.length).padStart(2, '0')})</span>
           </div>
           <div className={styles.spotify}>
             {placements.map((e) => (

@@ -52,7 +52,7 @@ export default function Tracklist({ beats, onRequest, onBuy }) {
 
   return (
     <div>
-      <CatalogFilters beats={beats} filters={filters} setFilters={setFilters} sort={sort} setSort={setSort} sorts={SORTS} total={list.length} />
+      <CatalogFilters beats={beats} filters={filters} setFilters={setFilters} sort={sort} setSort={setSort} sorts={SORTS} />
 
       <div className={styles.head} aria-hidden="true">
         <span>N°</span><span /><span>Titre</span><span /><span>BPM</span><span>Ton.</span><span>Durée</span><span />
@@ -63,9 +63,8 @@ export default function Tracklist({ beats, onRequest, onBuy }) {
       {list.length > shown && (
         <div className={styles.more}>
           <button className="btn btn-lg" onClick={() => setShown((n) => n + PAGE)}>
-            Voir {Math.min(PAGE, list.length - shown)} de plus
+            Voir plus de prods
           </button>
-          <span className={styles.moreCount}>{shown} sur {list.length}</span>
         </div>
       )}
       {!list.length && (
