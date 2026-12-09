@@ -83,9 +83,9 @@ export default function Prod({ slug, cfg, beats, onRequest, onBuy }) {
           </dl>
           {(beat.tags.length > 0 || beat.moods?.length > 0 || beat.instruments?.length > 0) && (
             <div className={styles.tags}>
-              {beat.tags.map((t) => <span key={t} className="chip">{t}</span>)}
-              {(beat.moods || []).map((m) => <span key={m} className={`chip ${styles.moodChip}`}>{moodLabel(m)}</span>)}
-              {(beat.instruments || []).map((i) => <span key={i} className={`chip ${styles.instrChip}`}>{instrumentLabel(i)}</span>)}
+              {beat.tags.map((t) => <Link key={t} to={`/?style=${encodeURIComponent(t)}#catalogue`} className="chip" title="Voir les prods dans ce style">{t}</Link>)}
+              {[...new Set((beat.moods || []).map(moodLabel))].map((m) => <Link key={m} to={`/?mood=${encodeURIComponent(m)}#catalogue`} className={`chip ${styles.moodChip}`} title="Voir les prods dans cette ambiance">{m}</Link>)}
+              {[...new Set((beat.instruments || []).map(instrumentLabel))].map((i) => <Link key={i} to={`/?instrument=${encodeURIComponent(i)}#catalogue`} className={`chip ${styles.instrChip}`}>{i}</Link>)}
             </div>
           )}
 

@@ -1,17 +1,17 @@
-import { memo, useEffect, useMemo, useState } from 'react'
+import { memo, useCallback, useEffect, useMemo, useState } from 'react'
 import { player, useIsCurrent, useIsPlaying, usePlayer, useProgress } from '../player/store.js'
 import { fmtTime } from '../lib/format.js'
 import { usePeaks } from '../player/peaks.js'
 import Cover from './Cover.jsx'
 import Waveform from './Waveform.jsx'
 import Equalizer from './Equalizer.jsx'
-import { Play, Pause, Search, Download, Cart } from './Icons.jsx'
+import { Play, Pause, Download, Cart } from './Icons.jsx'
 import FavButton from './FavButton.jsx'
 import { navigate } from '../lib/router.jsx'
-import { moodLabel, instrumentLabel } from '../../../shared/keywords.js'
+import { moodLabel } from '../../../shared/keywords.js'
+import CatalogFilters from './CatalogFilters.jsx'
+import { matches, fromQuery, toQuery } from '../lib/filters.js'
 import styles from './Tracklist.module.css'
-
-const fold = (s) => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
 
 const SORTS = {
   recent: ['Récentes', (a, b) => Number(b.featured) - Number(a.featured)],
@@ -21,34 +21,22 @@ const SORTS = {
 }
 
 export default function Tracklist({ beats, onRequest, onBuy }) {
-  const [query, setQuery] = useState('')
-  const [tag, setTag] = useState('')
-  const [mood, setMood] = useState('')
+  // Filtres repris de l'adresse (?style=TRAP&mood=Sombre&bpm=120-140…) : un lien filtré se partage
+  const [filters, setFilters] = useState(() => fromQuery(window.location.search))
   const [sort, setSort] = useState('recent')
 
-  const count = (key) => {
-    const counts = new Map()
-    beats.forEach((b) => (b[key] || []).forEach((t) => counts.set(t, (counts.get(t) || 0) + 1)))
-    return [...counts].sort((a, b) => b[1] - a[1])
-  }
-  const tags = useMemo(() => count('tags'), [beats])
-  const moods = useMemo(() => count('moods'), [beats])
+  useEffect(() => {
+    const url = window.location.pathname + toQuery(filters) + window.location.hash
+    if (url !== window.location.pathname + window.location.search + window.location.hash) window.history.replaceState(window.history.state, '', url)
+  }, [filters])
 
-  const list = useMemo(() => {
-    const words = fold(query).split(/\s+/).filter(Boolean)
-    return beats
-      .filter((b) => !tag || b.tags.includes(tag))
-      .filter((b) => !mood || (b.moods || []).includes(mood))
-      .filter((b) => {
-        if (!words.length) return true
-        const hay = fold([
-          b.title, b.key, b.bpm && `${b.bpm} bpm`, ...b.tags, ...(b.collabs || []), ...(b.keywords || []),
-          ...(b.moods || []).flatMap((m) => [m, moodLabel(m)]), ...(b.instruments || []).flatMap((i) => [i, instrumentLabel(i)]),
-        ].filter(Boolean).join(' '))
-        return words.every((w) => hay.includes(w))
-      })
-      .sort(SORTS[sort][1])
-  }, [beats, query, tag, mood, sort])
+  const list = useMemo(() => beats.filter((b) => matches(b, filters)).sort(SORTS[sort][1]), [beats, filters, sort])
+
+  // Un tag cliqué dans une ligne devient un filtre
+  const addFilter = useCallback((id, v) => {
+    setFilters((f) => (f[id].includes(v) ? f : { ...f, [id]: [...f[id], v] }))
+    document.getElementById('catalogue')?.scrollIntoView({ behavior: 'smooth' })
+  }, [])
 
   // Numéro fixe, quel que soit le tri
   const catalog = useMemo(() => new Map(beats.map((b, i) => [b.slug, i + 1])), [beats])
@@ -58,53 +46,26 @@ export default function Tracklist({ beats, onRequest, onBuy }) {
 
   return (
     <div>
-      <div className={styles.toolbar}>
-        <label className={styles.search}>
-          <Search size={16} />
-          <span className="visually-hidden">Rechercher</span>
-          <input type="search" placeholder="Titre, style, ambiance, instrument, BPM…" value={query} onChange={(e) => setQuery(e.target.value)} />
-        </label>
-        <div className={styles.chips} role="group" aria-label="Filtrer par style">
-          <span className={styles.chipsLabel}>Style</span>
-          <button className="chip" aria-pressed={!tag} onClick={() => setTag('')}>Tout <span className="count">{beats.length}</span></button>
-          {tags.map(([t, n]) => (
-            <button key={t} className="chip" aria-pressed={tag === t} onClick={() => setTag(tag === t ? '' : t)}>
-              {t} <span className="count">{n}</span>
-            </button>
-          ))}
-        </div>
-        <select className={`input ${styles.sort}`} value={sort} onChange={(e) => setSort(e.target.value)} aria-label="Trier">
-          {Object.entries(SORTS).map(([k, [label]]) => <option key={k} value={k}>{label}</option>)}
-        </select>
-        {moods.length > 0 && (
-          <div className={`${styles.chips} ${styles.moodChips}`} role="group" aria-label="Filtrer par ambiance">
-            <span className={styles.chipsLabel}>Ambiance</span>
-            <button className="chip" aria-pressed={!mood} onClick={() => setMood('')}>Toutes</button>
-            {moods.map(([m, n]) => (
-              <button key={m} className="chip" aria-pressed={mood === m} onClick={() => setMood(mood === m ? '' : m)}>
-                {moodLabel(m)} <span className="count">{n}</span>
-              </button>
-            ))}
-          </div>
-        )}
-      </div>
+      <CatalogFilters beats={beats} filters={filters} setFilters={setFilters} sort={sort} setSort={setSort} sorts={SORTS} total={list.length} />
 
       <div className={styles.head} aria-hidden="true">
         <span>N°</span><span /><span>Titre</span><span /><span>BPM</span><span>Ton.</span><span>Durée</span><span />
       </div>
       <ol className={styles.list}>
-        {list.map((b) => <Row key={b.slug} beat={b} index={catalog.get(b.slug) - 1} onRequest={onRequest} onBuy={onBuy} />)}
+        {list.map((b) => <Row key={b.slug} beat={b} index={catalog.get(b.slug) - 1} onRequest={onRequest} onBuy={onBuy} onTag={addFilter} />)}
       </ol>
       {!list.length && (
         <div className={styles.empty}>
-          {beats.length ? <>Rien pour « {[query, tag, mood && moodLabel(mood)].filter(Boolean).join(' + ')} ». <button className="btn btn-ghost btn-sm" onClick={() => { setQuery(''); setTag(''); setMood('') }}>Tout afficher</button></> : 'Les prods arrivent très bientôt.'}
+          {beats.length
+            ? <>Aucune prod ne correspond à ces filtres. <button className="btn btn-ghost btn-sm" onClick={() => setFilters(fromQuery(''))}>Tout afficher</button></>
+            : 'Les prods arrivent très bientôt.'}
         </div>
       )}
     </div>
   )
 }
 
-const Row = memo(function Row({ beat, index, onRequest, onBuy }) {
+const Row = memo(function Row({ beat, index, onRequest, onBuy, onTag }) {
   const current = useIsCurrent(beat.slug)
   const playing = useIsPlaying(beat.slug)
   const progress = useProgress(beat.slug)
@@ -130,8 +91,8 @@ const Row = memo(function Row({ beat, index, onRequest, onBuy }) {
         </div>
         <div className={styles.tags}>
           {beat.collabs?.length > 0 && <span className={styles.collab}>× {beat.collabs.join(' × ')}</span>}
-          {beat.tags.map((t) => <span key={t}>{t}</span>)}
-          {(beat.moods || []).slice(0, 2).map((m) => <span key={m} className={styles.mood}>{moodLabel(m)}</span>)}
+          {beat.tags.map((t) => <button type="button" key={t} className={styles.tagBtn} title={`Filtrer : ${t}`} onClick={(e) => { e.stopPropagation(); onTag('style', t) }}>{t}</button>)}
+          {[...new Set((beat.moods || []).map(moodLabel))].slice(0, 2).map((m) => <button type="button" key={m} className={`${styles.tagBtn} ${styles.mood}`} title={`Filtrer : ${m}`} onClick={(e) => { e.stopPropagation(); onTag('mood', m) }}>{m}</button>)}
           <span className={styles.mobileMeta}>{[beat.bpm && `${beat.bpm} BPM`, beat.key].filter(Boolean).join(' · ')}</span>
         </div>
       </div>
