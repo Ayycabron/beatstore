@@ -2,7 +2,7 @@ import { readdir } from 'node:fs/promises';
 import path from 'node:path';
 import { Readable } from 'node:stream';
 import { config, beatsSource, beatOverrides, licenses, collabList } from './config.js';
-import { detectCollabs } from '../shared/collabs.js';
+import { detectCollabs, cleanTitle } from '../shared/collabs.js';
 import { stripMe } from '../shared/me.js';
 import { isMood, cleanList } from '../shared/keywords.js';
 import { dropbox, temporaryLink } from './dropbox.js';
@@ -28,7 +28,7 @@ export function parseBeatFilename(filename, collabs = collabList()) {
   const found = new Set();
   const inTitle = detectCollabs(rawTitle || base, collabs);
   inTitle.collabs.forEach((c) => found.add(c));
-  const title = (inTitle.rest || rawTitle || base).toUpperCase();
+  const title = cleanTitle(inTitle.rest || rawTitle || base).toUpperCase();
   const rest = [];
   for (const seg of segments) {
     const d = detectCollabs(seg, collabs);
@@ -54,7 +54,9 @@ export function parseBeatFilename(filename, collabs = collabList()) {
     }
   }
   // slug calculé sur le titre d'origine : l'adresse de la prod ne change pas si la collab est détectée après coup
-  return { title, slug: slugify((rawTitle || base).toUpperCase()), bpm, key, tags, moods, collabs: [...found] };
+  // (les @pseudo, « prod by… » et « (1) » en sont retirés pour une adresse propre ; legacySlug = ancienne adresse)
+  const legacySlug = slugify((rawTitle || base).toUpperCase());
+  return { title, slug: slugify(cleanTitle(rawTitle || base).toUpperCase()) || legacySlug, legacySlug, bpm, key, tags, moods, collabs: [...found] };
 }
 
 async function listEntries() {
@@ -93,12 +95,14 @@ export function invalidateBeats() {
 // gardés dans la base, relus avec le catalogue.
 let soldOnline = {};
 let beatMeta = {};
+let beatEdits = {};
 async function loadSoldOnline() {
   try {
     const { read } = await import('./store.js');
     const db = await read();
     soldOnline = db.sold || {};
     beatMeta = db.beatMeta || {};
+    beatEdits = db.beatEdits || {};
   } catch (err) {
     console.error('[beats] ventes exclu illisibles :', err?.message || err);
   }
@@ -123,6 +127,11 @@ export async function getBeats({ includeSold = false } = {}) {
           return { ...meta, audioRef: e.ref, coverRef: cover ? cover.ref : null, modified: e.modified };
         })
         .sort((a, b) => String(b.modified || '').localeCompare(String(a.modified || '')) || a.title.localeCompare(b.title));
+      const seen = new Set();
+      for (const b of cache) {
+        if (seen.has(b.slug)) b.slug = seen.has(b.legacySlug) ? `${b.slug}-${seen.size}` : b.legacySlug;
+        seen.add(b.slug);
+      }
       cacheAt = Date.now();
       await loadSoldOnline();
     } catch (err) {
@@ -134,17 +143,24 @@ export async function getBeats({ includeSold = false } = {}) {
   return cache
     .map((b) => {
       const o = overrides[b.slug] || {};
-      const m = beatMeta[b.slug] || {};
+      const m = beatMeta[b.slug] || beatMeta[b.legacySlug] || {};
+      const ed = beatEdits[b.slug] || beatEdits[b.legacySlug] || {}; // corrections faites dans l'admin : priment sur tout
       const up = (t) => t.toUpperCase().replace(/^HIPHOP$/, 'HIP-HOP');
+      const autoTags = cleanList([...b.tags, ...(m.genres || []).map(up)]);
+      const autoMoods = cleanList([...(m.moods || []), ...(b.moods || [])].map((x) => x.toLowerCase()));
+      const autoCollabs = Array.isArray(o.collabs) ? o.collabs : b.collabs; // config/beats.json peut corriger la détection
       return {
         ...b,
-        tags: cleanList([...b.tags, ...(m.genres || []).map(up)]),
-        moods: cleanList([...(m.moods || []), ...(b.moods || [])].map((x) => x.toLowerCase())),
+        title: ed.title || b.title,
+        tags: Array.isArray(ed.tags) ? ed.tags : autoTags,
+        moods: Array.isArray(ed.moods) ? ed.moods : autoMoods,
+        auto: { title: b.title, tags: autoTags, moods: autoMoods, collabs: autoCollabs },
+        edited: Object.keys(ed).length > 0,
         instruments: cleanList(m.instruments || []),
         keywords: cleanList(m.keywords || [], 30),
         exclusivePrice: o.exclusivePrice || exclusiveDefault?.price || null,
         sold: !!o.sold || !!soldOnline[b.slug],
-        collabs: Array.isArray(o.collabs) ? o.collabs : b.collabs, // config/beats.json peut corriger la détection
+        collabs: Array.isArray(ed.collabs) ? ed.collabs : autoCollabs,
         featured: !!o.featured,
         deliveryLink: o.deliveryLink || null,
         deliveryLinkExpires: o.deliveryLinkExpires || null,

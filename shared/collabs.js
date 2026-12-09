@@ -47,3 +47,22 @@ export function creditFor(creditLine, collabs) {
   const base = creditLine || '';
   return collabs?.length ? `${base} x ${collabs.join(' x ')}` : base;
 }
+
+/**
+ * Titre propre pour le site : retire les signatures restantes après la détection des collabs.
+ *   « NUIT @bob » → « NUIT » · « NUIT (prod. bob) » → « NUIT » · « NUIT prod by bob » → « NUIT »
+ *   « NUIT (1) » → « NUIT » · « NUIT - » → « NUIT ». Un titre qui ne serait plus que du vide reste tel quel.
+ */
+export function cleanTitle(text) {
+  const raw = String(text || '');
+  const out = raw
+    .replace(/[([][^)\]]*\bprod(?:uced)?\b[^)\]]*[)\]]/gi, ' ') // (prod. X) / [prod by X]
+    .replace(/(^|\s)(?:prod(?:uced)?\.?(?:\s*by\b)?)\s.*$/i, ' ') // « prod by X » jusqu'à la fin
+    .replace(/(^|\s)prod(?:uced)?\.?\s*$/i, ' ') // « prod » tout seul à la fin
+    .replace(/@[\w.\-]+/g, ' ') // @pseudo
+    .replace(/\(\s*\d{1,2}\s*\)|\(\s*\)|\[\s*\]/g, ' ') // (1), (), []
+    .replace(/\s{2,}/g, ' ')
+    .replace(/^[\s\-–—|·,&+x]+(?=\s|$)|(?:\s+(?:x|feat\.?|ft\.?|w\/|avec|&|\+)|[\s\-–—|·,&+])+$/gi, '')
+    .trim();
+  return out || raw.trim();
+}

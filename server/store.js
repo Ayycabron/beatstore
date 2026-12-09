@@ -36,6 +36,7 @@ async function load() {
   db.users ||= {};
   db.studio ||= [];
   db.beatMeta ||= {}; // mots-clés envoyés par BeatPilot, par slug
+  db.beatEdits ||= {}; // corrections faites dans l'admin (titre, collabs, styles, ambiances)
   return db;
 }
 

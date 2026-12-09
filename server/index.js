@@ -312,7 +312,31 @@ admin.get('/requests', wrap(async (req, res) => {
 
 admin.get('/beats', wrap(async (req, res) => {
   const beats = await getBeats({ includeSold: true });
-  res.json(beats.map((b) => ({ ...publicBeat(b), sold: b.sold, file: decodeURIComponent(String(b.audioRef || '').split(/[\\/]/).pop().split('?')[0]) })));
+  res.json(beats.map((b) => ({ ...publicBeat(b), sold: b.sold, auto: b.auto, edited: b.edited, file: decodeURIComponent(String(b.audioRef || '').split(/[\\/]/).pop().split('?')[0]) })));
+}));
+
+// Corrections d'une prod depuis l'admin : titre, collabs, styles, ambiances.
+// Champ absent ou null = valeur automatique (nom du fichier / BeatPilot). L'adresse /prod/… ne change pas.
+admin.put('/beats/:slug/edit', wrap(async (req, res) => {
+  const slug = String(req.params.slug);
+  if (!(await findBeat(slug))) return res.status(404).json({ error: 'Prod introuvable.' });
+  const b = req.body || {};
+  const edit = {};
+  const title = typeof b.title === 'string' ? b.title.replace(/\s+/g, ' ').trim().slice(0, 80) : '';
+  if (title) edit.title = title.toUpperCase();
+  const list = (v, fn = (x) => x) => (Array.isArray(v) ? cleanList(v.map(fn), 12) : null);
+  const collabs = list(b.collabs);
+  if (collabs) edit.collabs = collabs;
+  const tags = list(b.tags, (t) => String(t).toUpperCase());
+  if (tags) edit.tags = tags;
+  const moods = list(b.moods, (m) => String(m).toLowerCase());
+  if (moods) edit.moods = moods;
+  await store.update((d) => {
+    if (Object.keys(edit).length) d.beatEdits[slug] = edit;
+    else delete d.beatEdits[slug];
+  });
+  invalidateBeats();
+  res.json({ ok: true, edit });
 }));
 
 // ---- Publication depuis BeatPilot (stockage Vercel Blob) ----
@@ -383,8 +407,8 @@ admin.delete('/beats/file', wrap(async (req, res) => {
   if (!requireBlob(res)) return;
   const { pathname } = beatFile(req.query.name);
   await deleteBlob(pathname);
-  const slug = parseBeatFilename(String(req.query.name)).slug;
-  await store.update((d) => { delete d.beatMeta[slug]; }).catch(() => undefined);
+  const { slug, legacySlug } = parseBeatFilename(String(req.query.name));
+  await store.update((d) => { for (const k of [slug, legacySlug]) { delete d.beatMeta[k]; delete d.beatEdits[k]; } }).catch(() => undefined);
   invalidateBeats();
   res.json({ ok: true });
 }));

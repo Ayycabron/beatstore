@@ -3,6 +3,7 @@ import { api } from '../../lib/api.js'
 import RequestCard from './RequestCard.jsx'
 import ContractGen from './ContractGen.jsx'
 import Sales from './Sales.jsx'
+import BeatEditor from './BeatEditor.jsx'
 import Cover from '../../components/Cover.jsx'
 import { STATUS, fmtDate, storage } from './shared.js'
 import { euros } from '../../lib/price.js'
@@ -154,25 +155,7 @@ export default function Admin({ cfg }) {
         </div>
       )}
 
-      {tab === 'beats' && (
-        <div className={s.list}>
-          <p className="muted" style={{ margin: '0 0 8px' }}>
-            Collabs détectées dans le nom des fichiers (liste dans <code>config/collabs.json</code>, ex. « TITRE x KANDY_140bpm_Am_TRAP.mp3 »). Pour corriger une prod : <code>"collabs": ["Achille"]</code> dans <code>config/beats.json</code>.
-          </p>
-          {beats.map((b) => (
-            <div key={b.slug} className={s.card} style={{ display: 'flex', alignItems: 'center', gap: 14, flexWrap: 'wrap', opacity: b.sold ? 0.5 : 1 }}>
-              <Cover beat={b} size={44} />
-              <div style={{ minWidth: 0, flex: 1 }}>
-                <b style={{ textTransform: 'uppercase' }}>{b.title}</b>
-                <div className={s.meta}>{[b.bpm && `${b.bpm} BPM`, b.key, ...b.tags].filter(Boolean).join(' · ')}{b.sold ? ' · vendue en exclu' : ''}</div>
-                <div className={s.meta}>{b.file}</div>
-              </div>
-              {b.collabs?.length ? <span className="pill">Collab {b.collabs.join(' × ')}</span> : <span className={s.meta}>Solo</span>}
-            </div>
-          ))}
-          {!beats.length && <div className={s.empty}>Aucune prod.</div>}
-        </div>
-      )}
+      {tab === 'beats' && <BeatEditor beats={beats} token={token} onChange={load} />}
 
       {tab === 'contract' && <ContractGen cfg={cfg} status={status} beats={beats} prefill={prefill} />}
 
