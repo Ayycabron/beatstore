@@ -9,3 +9,4 @@ data/
 beats/*
 !beats/LISEZMOI.md
 beatpilot-*.zip
+usine/out/
