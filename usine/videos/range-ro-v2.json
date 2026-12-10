@@ -1,0 +1,13 @@
+{
+  "slug": "range-ro-v2",
+  "title": "RANGE RO",
+  "bpm": 98,
+  "meta": [
+    "Fm",
+    "98 BPM"
+  ],
+  "duration": 20,
+  "dropAt": 8,
+  "pool": "nuit",
+  "variant": 2
+}
