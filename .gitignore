@@ -9,3 +9,6 @@ data/
 beats/*
 !beats/LISEZMOI.md
 beatpilot-*.zip
+usine/out/
+usine/audio/
+usine/footage/*/*.mp4
