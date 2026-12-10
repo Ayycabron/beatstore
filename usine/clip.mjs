@@ -37,7 +37,7 @@ const segs = cuts.map((t, i) => ({ start: t, len: (cuts[i + 1] ?? DUR) - t }));
 
 // 3. Texte (PNG transparent)
 const overlay = path.join(tmp, 'texte.png'), overlayCta = path.join(tmp, 'cta.png');
-const cta = cfg.cta ?? ['DISPO SUR MON SITE', 'LIEN EN BIO'], ctaAt = Math.min(DUR - 5, dropAt + 3); // [] pour ne rien afficher
+const cta = cfg.cta ?? ['DISPO SUR MON SITE', 'LIEN EN BIO'], ctaAt = 0.25; // affiché du début à la fin, avec le titre // [] pour ne rien afficher
 {
   const browser = await chromium.launch();
   const page = await browser.newPage({ viewport: { width: W, height: H } });
@@ -54,8 +54,8 @@ const cta = cfg.cta ?? ['DISPO SUR MON SITE', 'LIEN EN BIO'], ctaAt = Math.min(D
     h1{margin:0;font-weight:900;line-height:.88;letter-spacing:.01em;text-shadow:0 6px 40px rgba(0,0,0,.65)}
     h1 span{display:block;white-space:nowrap}h1 b{display:inline-block;font-weight:900}
     p{margin:34px 0 0;font-weight:700;font-size:62px;letter-spacing:.16em;opacity:.92;text-shadow:0 3px 20px rgba(0,0,0,.7)}
-    .cta{margin-top:70px;visibility:hidden}.cta div{font-weight:700;font-size:50px;letter-spacing:.14em;text-shadow:0 3px 20px rgba(0,0,0,.7)}
-    .cta strong{display:inline-block;margin-top:22px;padding:14px 38px 10px;background:#fff;color:#0a0a0a;font-weight:900;font-size:64px;letter-spacing:.08em}
+    .cta{margin-top:64px;visibility:hidden}.cta div{font-weight:700;font-size:40px;letter-spacing:.14em;text-shadow:0 3px 20px rgba(0,0,0,.7)}
+    .cta strong{display:inline-block;margin-top:18px;padding:11px 30px 8px;background:#fff;color:#0a0a0a;font-weight:900;font-size:50px;letter-spacing:.08em}
     body.cta-only .shade,body.cta-only h1,body.cta-only p{visibility:hidden}body.cta-only .cta{visibility:visible}
     i{display:inline-block;width:10px;height:10px;background:#fff;margin:0 26px 12px;vertical-align:middle}
   </style><div class="shade"></div><div class="wrap"><h1 id="t">${best.c.map((l) => `<span><b>${l}</b></span>`).join('')}</h1><p>${cfg.meta.join('<i></i>')}</p>${cta.length ? `<div class="cta"><div>${cta[0]}</div>${cta[1] ? `<strong>${cta[1]}</strong>` : ''}</div>` : ''}</div>`);
@@ -93,7 +93,7 @@ const graph = [
   `color=white:s=${W}x${H}:r=${FPS}:d=${DUR},format=rgba,colorchannelmixer=aa=0.7,fade=t=out:st=${dropAt.toFixed(3)}:d=0.35:alpha=1[flash]`,
   `[bg][flash]overlay=enable='between(t,${dropAt.toFixed(3)},${(dropAt + 0.35).toFixed(3)})'[bf]`,
   `[${iText}:v]format=rgba,fade=t=in:st=0.25:d=0.6:alpha=1[txt]`,
-  `[${iCta}:v]format=rgba,fade=t=in:st=${ctaAt.toFixed(3)}:d=0.4:alpha=1[cta]`,
+  `[${iCta}:v]format=rgba,fade=t=in:st=${ctaAt.toFixed(3)}:d=0.6:alpha=1[cta]`,
   `[bf][txt]overlay[bt]`,
   `[bt][cta]overlay,fade=t=in:d=0.3,fade=t=out:st=${DUR - 0.5}:d=0.5,format=yuv420p[v]`,
   `[${iAudio}:a]afade=t=in:d=0.3,afade=t=out:st=${DUR - 0.6}:d=0.6[a]`,
