@@ -33,8 +33,9 @@ window.renderAt=(t)=>{
   const spb=60/D.bpm,tD=D.dropAt,tt=D.audioStart+t,L=level(tt);
   const after=t>=tD,bt=after?(t-tD)/spb:(t-tD)/spb+64;
   const ph=bt-Math.floor(bt),beat=Math.floor(bt);
-  const kick=after?Math.exp(-5*ph):0;                 // impulsion sur chaque temps
-  const bar=after&&((beat%4)===0)?Math.exp(-7*ph):0;   // premier temps de la mesure
+  const fi=Math.min(Math.round(t*D.fps),(D.kick?D.kick.length:1)-1);
+  const kick=D.kick?D.kick[fi]:(after?Math.exp(-5*ph):0);   // basses réelles, sinon impulsion sur chaque temps
+  const bar=D.kick?(after?clamp((kick-.55)*2.2):0):(after&&((beat%4)===0)?Math.exp(-7*ph):0);
   const dropFlash=after?Math.exp(-9*(t-tD)):0;
   const build=seg(t,tD-1.8,tD);                        // montée avant le drop
   const E=D.end,endK=E?ease(seg(t,E.at,E.at+.55)):0;
@@ -94,7 +95,8 @@ window.renderAt=(t)=>{
    for(let i=0;i<N;i++){const f=i/(N-1);
      const n1=Math.sin(t*(3.1+i*.37)+i*1.7)*.5+.5,n2=Math.sin(t*(7.3+i*.21)+i*.9)*.5+.5;
      let h;
-     if(after){const low=Math.exp(-f*4.5)*kick*1.05,mid=Math.exp(-Math.pow((f-.42)/.22,2))*(.35+.45*n1),hi=f*.35*(.4+.6*n2)*(.5+.5*Math.abs(Math.sin(bt*Math.PI*2)));
+     if(D.bands){h=D.bands[fi][i]}
+     else if(after){const low=Math.exp(-f*4.5)*kick*1.05,mid=Math.exp(-Math.pow((f-.42)/.22,2))*(.35+.45*n1),hi=f*.35*(.4+.6*n2)*(.5+.5*Math.abs(Math.sin(bt*Math.PI*2)));
        h=(low+mid+hi+.06)*L}
      else{h=(Math.exp(-Math.pow((f-.3)/.2,2))*(.2+.5*n1)+.05*n2+.03)*(.45+L)+build*.25*n2}
      h=clamp(h,.012,1)*maxH;const x=x0+i*(bw+gap);

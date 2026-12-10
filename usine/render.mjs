@@ -22,6 +22,19 @@ const fps = Number(opt('fps') || 30);
 const audio = opt('audio');
 const still = opt('still');
 const name = path.basename(cfgPath, '.json');
+data.fps = fps;
+if (audio) {
+  // Cale le drop et l'égaliseur sur le vrai son.
+  const { decode, findDrop, analyze } = await import('./analyze.mjs');
+  const pcm = decode(audio);
+  data.trackDuration = pcm.length / 22050;
+  if (data.audioStart == null) data.audioStart = Math.max(0, findDrop(pcm) - data.dropAt);
+  Object.assign(data, analyze(pcm, { start: data.audioStart, duration: data.duration, fps }));
+} else if (data.audioStart == null) {
+  // Sans audio : estimation du drop d'après la forme d'onde du site.
+  const i = data.peaks.findIndex((p) => p > 0.6);
+  data.audioStart = Math.max(0, (i < 0 ? 0 : i) * data.trackDuration / data.peaks.length - data.dropAt);
+}
 const outDir = path.join(here, 'out');
 fs.mkdirSync(outDir, { recursive: true });
 
