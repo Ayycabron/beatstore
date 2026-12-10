@@ -59,7 +59,7 @@ export default function Home({ cfg, beats, onRequest, onBuy }) {
               <Link to="/#catalogue" className={styles.promo}>
                 <span className={styles.promoKicker}>Offre permanente</span>
                 <b>{offerLabel(site.offer).split(' = ').map((part, i) => <span key={i} className={styles.nowrap}>{i ? `= ${part}` : part}</span>)}</b>
-                <span>Mets 3 prods dans ton panier : la moins chère est offerte. Hors exclu.</span>
+                <span>Prends 3 prods, tu n'en paies que 2. Hors exclu.</span>
               </Link>
             )}
             <div className={styles.ctas}>
@@ -77,7 +77,7 @@ export default function Home({ cfg, beats, onRequest, onBuy }) {
       <section id="catalogue" className={`container ${styles.section}`}>
         <div className={styles.sectionHead}>
           <h2 className={`display ${styles.h2}`}>Catalogue</h2>
-          {promo && <p className={styles.promoStrip}><b>{offerLabel(site.offer)}</b><span>3 prods au panier, la moins chère offerte</span></p>}
+          {promo && <p className={styles.promoStrip}><b>{offerLabel(site.offer)}</b><span>3 prods, tu n'en paies que 2</span></p>}
         </div>
         {beats ? <Tracklist beats={beats} onRequest={onRequest} onBuy={onBuy} /> : <div className={styles.listSkeleton} />}
       </section>

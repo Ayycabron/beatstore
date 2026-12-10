@@ -114,7 +114,7 @@ export default function Prod({ slug, cfg, beats, onRequest, onBuy }) {
             <h2 className={`display ${styles.h2}`}>Licences</h2>
             <Link to="/licences" className={styles.more}>Tout comparer <Arrow size={14} /></Link>
           </div>
-          {payments && site?.offer && <p className={styles.offer}><b>{offerLabel(site.offer)}</b> 3 prods dans le panier : la moins chère est offerte (hors exclu).</p>}
+          {payments && site?.offer && <p className={styles.offer}><b>{offerLabel(site.offer)}</b> Prends 3 prods, tu n'en paies que 2 (hors exclu).</p>}
           <ol className={styles.licenses}>
             {listed.map((l) => (
               <li key={l.id} className={l.exclusive ? styles.exclu : ''}>

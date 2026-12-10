@@ -84,10 +84,10 @@ export default function CartSheet({ beats, licenses, site }) {
               {Array.from({ length: size }, (_, i) => <i key={i} className={i < progress || (progress === 0 && eligible > 0) ? styles.on : ''} />)}
             </div>
             <p>
-              {eligible === 0 ? `Ajoute ${size} prods : la moins chère est offerte.`
-                : progress === site.offer.buy ? 'Ajoute encore 1 prod : la moins chère du lot est offerte.'
+              {eligible === 0 ? `Prends ${size} prods, tu n'en paies que ${site.offer.buy}.`
+                : progress === site.offer.buy ? 'Ajoute encore 1 prod : elle est offerte.'
                   : progress === 0 ? `C'est appliqué 🔥 ${calc.items.filter((i) => i.free).length > 1 ? 'Les prods offertes sont' : 'La prod offerte est'} marquée${calc.items.filter((i) => i.free).length > 1 ? 's' : ''} ci-dessous.`
-                    : `Encore ${size - progress} prod${size - progress > 1 ? 's' : ''} et la moins chère est offerte.`}
+                    : `Encore ${size - progress} prod${size - progress > 1 ? 's' : ''} et la 3e est offerte.`}
               {lines.some((l) => l.exclusive) && ' Les exclus ne comptent pas.'}
             </p>
           </div>

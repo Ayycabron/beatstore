@@ -60,7 +60,7 @@ export default function BuySheet({ beat, licenses, site, initial, onClose }) {
 
         <div className={sheet.form}>
           {site?.offer && (
-            <p className={styles.offer}><b>{offerLabel(site.offer)}</b> Sur 3 prods dans le panier, la moins chère est offerte (hors exclu).</p>
+            <p className={styles.offer}><b>{offerLabel(site.offer)}</b> Prends 3 prods, tu n'en paies que 2 (hors exclu).</p>
           )}
           <fieldset className={styles.options}>
             <legend className="label">Licence</legend>
