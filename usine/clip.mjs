@@ -36,7 +36,8 @@ if (cuts[0] > 0.01) cuts.unshift(0);
 const segs = cuts.map((t, i) => ({ start: t, len: (cuts[i + 1] ?? DUR) - t }));
 
 // 3. Texte (PNG transparent)
-const overlay = path.join(tmp, 'texte.png');
+const overlay = path.join(tmp, 'texte.png'), overlayCta = path.join(tmp, 'cta.png');
+const cta = cfg.cta ?? ['DISPO SUR MON SITE', 'LIEN EN BIO'], ctaAt = Math.min(DUR - 5, dropAt + 3); // [] pour ne rien afficher
 {
   const browser = await chromium.launch();
   const page = await browser.newPage({ viewport: { width: W, height: H } });
@@ -48,19 +49,24 @@ const overlay = path.join(tmp, 'texte.png');
   await page.setContent(`<style>
     @font-face{font-family:BS;src:url("${font('BigShoulders.ttf')}");font-weight:100 900}
     html,body{margin:0;background:transparent}
-    .wrap{position:absolute;left:0;right:0;top:1090px;text-align:center;color:#fff;font-family:BS;text-transform:uppercase}
-    .shade{position:absolute;left:0;right:0;top:820px;height:900px;background:linear-gradient(180deg,rgba(0,0,0,0),rgba(0,0,0,.38) 45%,rgba(0,0,0,.38) 60%,rgba(0,0,0,0))}
+    .wrap{position:absolute;left:0;right:0;top:980px;text-align:center;color:#fff;font-family:BS;text-transform:uppercase}
+    .shade{position:absolute;left:0;right:0;top:720px;height:1100px;background:linear-gradient(180deg,rgba(0,0,0,0),rgba(0,0,0,.38) 45%,rgba(0,0,0,.38) 60%,rgba(0,0,0,0))}
     h1{margin:0;font-weight:900;line-height:.88;letter-spacing:.01em;text-shadow:0 6px 40px rgba(0,0,0,.65)}
     h1 span{display:block;white-space:nowrap}h1 b{display:inline-block;font-weight:900}
-    p{margin:34px 0 0;font-weight:700;font-size:54px;letter-spacing:.16em;opacity:.92;text-shadow:0 3px 20px rgba(0,0,0,.7)}
+    p{margin:34px 0 0;font-weight:700;font-size:62px;letter-spacing:.16em;opacity:.92;text-shadow:0 3px 20px rgba(0,0,0,.7)}
+    .cta{margin-top:70px;visibility:hidden}.cta div{font-weight:700;font-size:50px;letter-spacing:.14em;text-shadow:0 3px 20px rgba(0,0,0,.7)}
+    .cta strong{display:inline-block;margin-top:22px;padding:14px 38px 10px;background:#fff;color:#0a0a0a;font-weight:900;font-size:64px;letter-spacing:.08em}
+    body.cta-only .shade,body.cta-only h1,body.cta-only p{visibility:hidden}body.cta-only .cta{visibility:visible}
     i{display:inline-block;width:10px;height:10px;background:#fff;margin:0 26px 12px;vertical-align:middle}
-  </style><div class="shade"></div><div class="wrap"><h1 id="t">${best.c.map((l) => `<span><b>${l}</b></span>`).join('')}</h1><p>${cfg.meta.join('<i></i>')}</p></div>`);
+  </style><div class="shade"></div><div class="wrap"><h1 id="t">${best.c.map((l) => `<span><b>${l}</b></span>`).join('')}</h1><p>${cfg.meta.join('<i></i>')}</p>${cta.length ? `<div class="cta"><div>${cta[0]}</div>${cta[1] ? `<strong>${cta[1]}</strong>` : ''}</div>` : ''}</div>`);
   await page.evaluate(async (lines) => {
     await document.fonts.load('900 100px BS'); await document.fonts.load('700 54px BS'); await document.fonts.ready; const h = document.getElementById('t');
     let size = lines === 1 ? 280 : lines === 2 ? 220 : 170; h.style.fontSize = size + 'px';
     while (Math.max(...[...h.querySelectorAll('b')].map((s) => s.offsetWidth)) > 940 && size > 60) { size -= 4; h.style.fontSize = size + 'px'; }
   }, best.c.length);
   await page.screenshot({ path: overlay, omitBackground: true });
+  await page.evaluate(() => document.body.classList.add('cta-only'));
+  await page.screenshot({ path: overlayCta, omitBackground: true });
   await browser.close();
 }
 
@@ -79,7 +85,7 @@ segs.forEach((s, i) => {
   const n = Math.round(s.len * FPS);
   chains.push(`[${i}:v]fps=${FPS},scale=${W * 2}:${H * 2}:force_original_aspect_ratio=increase,crop=${W * 2}:${H * 2},zoompan=z='1+0.07*on/${n}':d=1:x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':s=${W}x${H}:fps=${FPS},trim=end_frame=${n},setpts=PTS-STARTPTS,setsar=1[v${i}]`);
 });
-const N = segs.length, iText = N, iAudio = N + 1;
+const N = segs.length, iText = N, iCta = N + 1, iAudio = N + 2;
 const graph = [
   ...chains,
   `${segs.map((_, i) => `[v${i}]`).join('')}concat=n=${N}:v=1:a=0[cat]`,
@@ -87,10 +93,12 @@ const graph = [
   `color=white:s=${W}x${H}:r=${FPS}:d=${DUR},format=rgba,colorchannelmixer=aa=0.7,fade=t=out:st=${dropAt.toFixed(3)}:d=0.35:alpha=1[flash]`,
   `[bg][flash]overlay=enable='between(t,${dropAt.toFixed(3)},${(dropAt + 0.35).toFixed(3)})'[bf]`,
   `[${iText}:v]format=rgba,fade=t=in:st=0.25:d=0.6:alpha=1[txt]`,
-  `[bf][txt]overlay,fade=t=in:d=0.3,fade=t=out:st=${DUR - 0.5}:d=0.5,format=yuv420p[v]`,
+  `[${iCta}:v]format=rgba,fade=t=in:st=${ctaAt.toFixed(3)}:d=0.4:alpha=1[cta]`,
+  `[bf][txt]overlay[bt]`,
+  `[bt][cta]overlay,fade=t=in:d=0.3,fade=t=out:st=${DUR - 0.5}:d=0.5,format=yuv420p[v]`,
   `[${iAudio}:a]afade=t=in:d=0.3,afade=t=out:st=${DUR - 0.6}:d=0.6[a]`,
 ].join(';');
-const r = spawnSync('ffmpeg', ['-y', '-loglevel', 'error', ...inputs, '-loop', '1', '-t', String(DUR), '-i', overlay,
+const r = spawnSync('ffmpeg', ['-y', '-loglevel', 'error', ...inputs, '-loop', '1', '-t', String(DUR), '-i', overlay, '-loop', '1', '-t', String(DUR), '-i', overlayCta,
   '-ss', audioStart.toFixed(3), '-t', String(DUR), '-i', audio, '-filter_complex', graph, '-map', '[v]', '-map', '[a]',
   '-t', String(DUR), '-r', String(FPS), '-c:v', 'libx264', '-preset', 'medium', '-crf', '19', '-maxrate', '14M', '-bufsize', '28M', '-c:a', 'aac', '-b:a', '256k', '-movflags', '+faststart', out], { stdio: 'inherit' });
 fs.rmSync(tmp, { recursive: true, force: true });
