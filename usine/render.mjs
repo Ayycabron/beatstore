@@ -24,12 +24,17 @@ const still = opt('still');
 const name = path.basename(cfgPath, '.json');
 data.fps = fps;
 if (audio) {
-  // Cale le drop et l'égaliseur sur le vrai son.
-  const { decode, findDrop, analyze } = await import('./analyze.mjs');
-  const pcm = decode(audio);
+  // Cale le drop, l'égaliseur et la forme d'onde sur le vrai son.
+  const A = await import('./analyze.mjs');
+  const pcm = A.decode(audio);
   data.trackDuration = pcm.length / 22050;
-  if (data.audioStart == null) data.audioStart = Math.max(0, findDrop(pcm) - data.dropAt);
-  Object.assign(data, analyze(pcm, { start: data.audioStart, duration: data.duration, fps }));
+  data.peaks = A.peaks(pcm);
+  if (data.audioStart == null) {
+    const drop = A.findDrop(pcm, data.bpm);
+    data.audioStart = Math.max(0, drop - data.dropAt);
+    data.dropAt = drop - data.audioStart; // intro plus courte que prévu : le drop arrive plus tôt dans la vidéo
+  }
+  Object.assign(data, A.analyze(pcm, { start: data.audioStart, duration: data.duration, fps }));
 } else if (data.audioStart == null) {
   // Sans audio : estimation du drop d'après la forme d'onde du site.
   const i = data.peaks.findIndex((p) => p > 0.6);
@@ -64,7 +69,6 @@ const total = Math.round(data.duration * fps);
 for (let i = 0; i < total; i++) {
   const buf = await frame(i / fps);
   if (!proc.stdin.write(buf)) await new Promise((r) => proc.stdin.once('drain', r));
-  if (i % 60 === 0) process.stdout.write(`\r${i}/${total}`);
 }
 proc.stdin.end();
 await new Promise((r) => proc.on('close', r));
