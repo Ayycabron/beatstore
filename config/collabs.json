@@ -9,6 +9,8 @@
     { "name": "Noa.ghs", "aliases": ["noa ghs", "noaghs"] },
     { "name": "Ynsontrack", "aliases": ["yns on track"] },
     { "name": "RS", "aliases": [] },
-    { "name": "Prodbycadillac", "aliases": ["prod by cadillac"] }
+    { "name": "Prodbycadillac", "aliases": ["prod by cadillac"] },
+    { "name": "Kimobeats", "aliases": ["kimo beats"] },
+    { "name": "Beidbeats", "aliases": ["beid beats"] }
   ]
 }
