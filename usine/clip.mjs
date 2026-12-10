@@ -53,7 +53,7 @@ const cta = cfg.cta ?? ['DISPO SUR MON SITE', 'LIEN EN BIO'], ctaAt = 0.25; // a
     .shade{position:absolute;left:0;right:0;top:720px;height:1100px;background:linear-gradient(180deg,rgba(0,0,0,0),rgba(0,0,0,.38) 45%,rgba(0,0,0,.38) 60%,rgba(0,0,0,0))}
     h1{margin:0;font-weight:900;line-height:.88;letter-spacing:.01em;text-shadow:0 6px 40px rgba(0,0,0,.65)}
     h1 span{display:block;white-space:nowrap}h1 b{display:inline-block;font-weight:900}
-    p{margin:34px 0 0;font-weight:700;font-size:62px;letter-spacing:.16em;opacity:.92;text-shadow:0 3px 20px rgba(0,0,0,.7)}
+    p{text-transform:none;margin:34px 0 0;font-weight:700;font-size:62px;letter-spacing:.16em;opacity:.92;text-shadow:0 3px 20px rgba(0,0,0,.7)}
     .cta{margin-top:64px;visibility:hidden}.cta div{font-weight:700;font-size:40px;letter-spacing:.14em;text-shadow:0 3px 20px rgba(0,0,0,.7)}
     .cta strong{display:inline-block;margin-top:18px;padding:11px 30px 8px;background:#fff;color:#0a0a0a;font-weight:900;font-size:50px;letter-spacing:.08em}
     body.cta-only .shade,body.cta-only h1,body.cta-only p{visibility:hidden}body.cta-only .cta{visibility:visible}
