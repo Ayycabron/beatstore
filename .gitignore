@@ -11,3 +11,4 @@ beats/*
 beatpilot-*.zip
 usine/out/
 usine/audio/
+usine/footage/*/*.mp4
