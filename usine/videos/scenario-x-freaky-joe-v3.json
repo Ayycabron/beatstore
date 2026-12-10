@@ -1,0 +1,13 @@
+{
+  "slug": "scenario-x-freaky-joe-v3",
+  "title": "SCENARIO",
+  "bpm": 160,
+  "meta": [
+    "A#m",
+    "160 BPM"
+  ],
+  "duration": 20,
+  "dropAt": 8,
+  "pool": "nuit",
+  "variant": 3
+}
