@@ -9,12 +9,17 @@ import { fileURLToPath } from 'url';
 const here = path.dirname(fileURLToPath(import.meta.url));
 const [theme, max = '8'] = process.argv.slice(2);
 if (!theme) { console.error('Usage : node usine/footage.mjs <thème> [nombre]'); process.exit(1); }
-const get = (url, out) => execFileSync('curl', ['-sSL', '-m', '180', '-A', 'Mozilla/5.0', ...(out ? ['-o', out, '-w', '%{http_code}'] : []), url], { maxBuffer: 1 << 28 }).toString();
+// Une requête à la fois, espacée : Mixkit limite les rafales (HTTP 429).
+const get = (url, out) => {
+  execFileSync('sleep', ['2.5']);
+  return execFileSync('curl', ['-sSL', '-m', '180', '-A', 'Mozilla/5.0', ...(out ? ['-o', out, '-w', '%{http_code}'] : []), url], { maxBuffer: 1 << 28 }).toString();
+};
 const dir = path.join(here, 'footage', theme);
 fs.mkdirSync(dir, { recursive: true });
 const manifestPath = path.join(here, 'footage', 'sources.json');
 const manifest = fs.existsSync(manifestPath) ? JSON.parse(fs.readFileSync(manifestPath, 'utf8')) : {};
 const list = get(`https://mixkit.co/free-stock-video/${theme}/`);
+if (/Just a moment/.test(list)) { console.error('Mixkit limite les requêtes pour le moment, réessaie plus tard.'); process.exit(2); }
 const items = [...new Set([...list.matchAll(/href="(\/free-stock-video\/[^"]*-(\d+)\/)"/g)].map((m) => m[1]))];
 let n = 0;
 for (const href of items) {
