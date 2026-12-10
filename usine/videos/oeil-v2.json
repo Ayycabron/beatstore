@@ -1,0 +1,13 @@
+{
+  "slug": "oeil-v2",
+  "title": "OEIL",
+  "bpm": 125,
+  "meta": [
+    "Bm",
+    "125 BPM"
+  ],
+  "duration": 20,
+  "dropAt": 8,
+  "pool": "crepuscule",
+  "variant": 2
+}

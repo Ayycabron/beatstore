@@ -25,7 +25,15 @@ const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'clip-'));
 
 // 1. Son : drop, extrait, impulsion des basses
 const pcm = decode(audio), drop = findDrop(pcm, cfg.bpm);
-const audioStart = Math.max(0, drop - (cfg.dropAt ?? 8)), dropAt = drop - audioStart;
+// Variante 1 : le drop arrive à dropAt. Variantes 2 et 3 : l'extrait démarre sur une mesure, après le drop
+// (variante 2 : sur le drop, ou 8 mesures plus loin si la prod n'a pas d'intro ; variante 3 : 16 mesures après la 2).
+let audioStart = Math.max(0, drop - (cfg.dropAt ?? 8)), dropAt = drop - audioStart;
+if ((cfg.variant ?? 1) > 1) {
+  const b = 240 / cfg.bpm, total = pcm.length / 22050;
+  audioStart = drop + ((drop >= 4 ? 0 : 8) + (cfg.variant - 2) * 16) * b;
+  while (audioStart + DUR > total - 1 && audioStart - 4 * b >= 0) audioStart -= 4 * b;
+  dropAt = 0;
+}
 const { kick } = analyze(pcm, { start: audioStart, duration: DUR, fps: FPS });
 
 // 2. Découpage sur les mesures
