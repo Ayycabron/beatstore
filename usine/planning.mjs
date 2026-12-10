@@ -2,7 +2,7 @@
 // Planning de publication : 3 vidéos par jour (3 versions par prod), univers alternés.
 // Les 74 prods passent en version 1, puis en version 2, puis en version 3 : une prod revient environ tous les 25 jours.
 //   node usine/planning.mjs [--debut 2026-12-14] [--zip]
-// Écrit usine/out/planning/planning.csv et, avec --zip, une archive par semaine
+// Écrit usine/out/planning/planning.csv et, avec --zip, deux archives par semaine
 // (un dossier par jour, vidéos renommées dans l'ordre de publication).
 import fs from 'node:fs';
 import path from 'node:path';
@@ -58,7 +58,8 @@ posts.forEach((r, i) => {
   const file = `${i % 3 + 1} - ${heure.replace(':', 'h')} - ${r.title} (v${r.v}).mp4`;
   const legende = `${r.title} · ${r.key} · ${r.bpm} BPM — dispo sur mon site, lien en bio #typebeat #instru #beatmaker ${TAGS[r.pool]}`;
   lines.push([i + 1, week, JOURS[dow], date, heure, r.title, 'v' + r.v, r.key, r.bpm, r.pool, `${dir}/${file}`, legende, ''].join(';'));
-  (weeks[week] ??= []).push({ src: path.join(here, 'out', r.slug + (r.v > 1 ? '-v' + r.v : '') + '.mp4'), dir, file });
+  // Deux archives par semaine (lun-jeu, ven-dim) pour rester sous 400 Mo.
+  (weeks[`${pad(week)}${day % 7 < 4 ? 'a' : 'b'}`] ??= []).push({ src: path.join(here, 'out', r.slug + (r.v > 1 ? '-v' + r.v : '') + '.mp4'), dir, file });
 });
 const csv = path.join(outDir, 'planning.csv');
 fs.writeFileSync(csv, '﻿' + lines.join('\r\n') + '\r\n');
@@ -66,13 +67,13 @@ console.log(csv, '—', posts.length, 'vidéos, du', lines[1].split(';')[3], 'au
 
 if (zip) {
   for (const [w, items] of Object.entries(weeks)) {
-    const root = path.join(outDir, `Semaine ${pad(w)}`);
+    const root = path.join(outDir, `Semaine ${w}`);
     for (const it of items) {
       fs.mkdirSync(path.join(root, it.dir), { recursive: true });
       fs.linkSync(it.src, path.join(root, it.dir, it.file));
     }
-    execFileSync('zip', ['-0', '-q', '-r', `Semaine ${pad(w)}.zip`, `Semaine ${pad(w)}`], { cwd: outDir });
+    execFileSync('zip', ['-0', '-q', '-r', `Semaine ${w}.zip`, `Semaine ${w}`], { cwd: outDir });
     fs.rmSync(root, { recursive: true });
-    console.log(`Semaine ${pad(w)}.zip`, items.length);
+    console.log(`Semaine ${w}.zip`, items.length);
   }
 }
