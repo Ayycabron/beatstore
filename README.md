@@ -121,7 +121,6 @@ frontend/src/
   styles/global.css  tokens de design et utilitaires (le reste en CSS Modules)
 config/            site.json, licenses.json, beats.json
 contrats/          contrats vierges en Markdown et PDF
-archive/           anciennes versions
 ```
 
 Raccourcis du lecteur : `Espace` lecture/pause, `←` `→` ±5 s, `Maj` + `←` `→` prod précédente/suivante.
