@@ -47,7 +47,7 @@ export default function Home({ cfg, beats, onRequest, onBuy }) {
       {/* ------------------------------------------------------------ Hero */}
       <section className={`container ${styles.hero}`}>
         <Reveal as="h1" className={`display ${styles.title}`}>
-          Choppe<br />ta prod<em>.</em>
+          Choppe ta prod<em>.</em>
         </Reveal>
 
         <div className={styles.heroGrid}>
