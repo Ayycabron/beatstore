@@ -7,5 +7,6 @@
     "122 BPM"
   ],
   "duration": 20,
-  "dropAt": 8
+  "dropAt": 8,
+  "pool": "afro"
 }
