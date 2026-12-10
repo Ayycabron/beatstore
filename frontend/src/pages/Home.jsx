@@ -1,3 +1,4 @@
+import { offerLabel } from '../../../shared/offer.js'
 import { Link } from '../lib/router.jsx'
 import Tracklist from '../components/Tracklist.jsx'
 import LicenseTable from '../components/LicenseTable.jsx'
@@ -20,6 +21,7 @@ export default function Home({ cfg, beats, onRequest, onBuy }) {
   const exclu = lic?.licenses.find((l) => l.exclusive)
   const excluLabel = exclu?.offer ? `sur offre, dès ${exclu.price} €` : exclu?.priceLabel?.replace(' à ', '–')
   const payments = !!cfg?.payments?.enabled
+  const promo = payments && site.offer
   const placements = (site.spotify?.tracks || []).map(spotifyEmbed).filter(Boolean)
 
   const steps = payments
@@ -36,7 +38,7 @@ export default function Home({ cfg, beats, onRequest, onBuy }) {
   const facts = [
     ['WAV', `dès ${minPrice} €`],
     ...(excluLabel ? [['Exclu', excluLabel]] : []),
-    ...(payments && site.offer ? [['Offre', `${site.offer.buy} achetées = ${site.offer.free} offerte`]] : [['MP3', 'jamais vendu']]),
+    ...(promo ? [] : [['MP3', 'jamais vendu']]),
     ['Réponse', `sous ${site.replyDelay || '24 h'}`],
   ]
 
@@ -45,7 +47,7 @@ export default function Home({ cfg, beats, onRequest, onBuy }) {
       {/* ------------------------------------------------------------ Hero */}
       <section className={`container ${styles.hero}`}>
         <Reveal as="h1" className={`display ${styles.title}`}>
-          Prods<br />originales<em>.</em>
+          Choppe<br />ta prod<em>.</em>
         </Reveal>
 
         <div className={styles.heroGrid}>
@@ -53,8 +55,13 @@ export default function Home({ cfg, beats, onRequest, onBuy }) {
             <Profile site={site} />
           </Reveal>
           <Reveal delay={180} className={styles.heroText}>
-            <span className="eyebrow">Catalogue</span>
-            <p className={styles.lead}>{site.tagline}</p>
+            {promo && (
+              <Link to="/#catalogue" className={styles.promo}>
+                <span className={styles.promoKicker}>Offre permanente</span>
+                <b>{offerLabel(site.offer).split(' = ').map((part, i) => <span key={i} className={styles.nowrap}>{i ? `= ${part}` : part}</span>)}</b>
+                <span>Mets 3 prods dans ton panier : la moins chère est offerte. Hors exclu.</span>
+              </Link>
+            )}
             <div className={styles.ctas}>
               <Link to="/#catalogue" className="btn btn-primary btn-lg">Écouter ↓</Link>
               <Link to="/licences" className="btn btn-lg">Licences</Link>
@@ -70,6 +77,7 @@ export default function Home({ cfg, beats, onRequest, onBuy }) {
       <section id="catalogue" className={`container ${styles.section}`}>
         <div className={styles.sectionHead}>
           <h2 className={`display ${styles.h2}`}>Catalogue</h2>
+          {promo && <p className={styles.promoStrip}><b>{offerLabel(site.offer)}</b><span>3 prods au panier, la moins chère offerte</span></p>}
         </div>
         {beats ? <Tracklist beats={beats} onRequest={onRequest} onBuy={onBuy} /> : <div className={styles.listSkeleton} />}
       </section>
