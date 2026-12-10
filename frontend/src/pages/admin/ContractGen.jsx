@@ -9,6 +9,7 @@ const REMEMBERED = ['producerEmail', 'producerAddress', 'city']
 export default function ContractGen({ cfg, status, beats, prefill }) {
   const licenses = cfg?.licenses?.licenses || []
   const site = status?.site || cfg?.site || {}
+  const legal = status?.contractLegal || site.legal || {}
   const [id, setId] = useState('wav')
   const [copied, setCopied] = useState(false)
   const [f, setF] = useState(() => ({
@@ -16,8 +17,8 @@ export default function ContractGen({ cfg, status, beats, prefill }) {
     date: new Date().toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }),
     paymentMethod: status?.paymentInfo || '',
     producerEmail: storage.get('bs_producerEmail'),
-    producerAddress: storage.get('bs_producerAddress', site.legal?.address || ''),
-    city: storage.get('bs_city', site.legal?.city || ''),
+    producerAddress: storage.get('bs_producerAddress', legal.address || ''),
+    city: storage.get('bs_city', legal.city || ''),
     licenseeName: '', licenseeArtist: '', licenseeAddress: '', licenseeEmail: '',
     price: '', priorLicenses: '0', masterRoyalty: '0',
     syncProject: '', syncMedia: '', syncTerritory: 'Monde entier', syncDuration: '',

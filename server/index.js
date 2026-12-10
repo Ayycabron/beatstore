@@ -2,7 +2,7 @@ import express from 'express';
 import path from 'node:path';
 import { existsSync, readFileSync } from 'node:fs';
 import { randomUUID, randomBytes, timingSafeEqual, createHash } from 'node:crypto';
-import { config, site, licenses, ROOT, beatsSource, storageBackend } from './config.js';
+import { config, site, licenses, ROOT, beatsSource, storageBackend, contractLegal } from './config.js';
 import { getBeats, findBeat, publicBeat, pipeFile, invalidateBeats, parseBeatFilename } from './beats.js';
 import { cleanList } from '../shared/keywords.js';
 import * as store from './store.js';
@@ -379,7 +379,7 @@ const admin = express.Router();
 admin.use(requireAdmin);
 
 admin.get('/status', (req, res) => {
-  res.json({ mailReady, beatsSource, storageBackend, producerEmail: !!config.producerEmail, paymentInfo: config.paymentInfo, site, payments: paymentsEnabled(), stripeWebhook: !!config.stripe.webhookSecret, accounts: authReady() });
+  res.json({ mailReady, beatsSource, storageBackend, producerEmail: !!config.producerEmail, paymentInfo: config.paymentInfo, site, contractLegal, payments: paymentsEnabled(), stripeWebhook: !!config.stripe.webhookSecret, accounts: authReady() });
 });
 
 admin.get('/requests', wrap(async (req, res) => {

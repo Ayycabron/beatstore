@@ -132,4 +132,4 @@ Raccourcis du lecteur : `Espace` lecture/pause, `←` `→` ±5 s, `Maj` + `←`
 - **Panier + offre** : `config/site.json` → `"offer": { "buy": 2, "free": 1 }` = sur 3 prods au panier, la moins chère est offerte (hors exclu). Supprime la ligne pour arrêter l'offre. Un contrat par prod ; un seul lien WeTransfer pour toute la commande depuis l'admin.
 - **Page par prod** : `/prod/nom-de-la-prod`, avec aperçu (titre, cover) quand on partage le lien.
 - **Mes prods** : cœur sur chaque prod, liste à réécouter dans « Mes prods ». Connexion par lien e-mail (SMTP requis) pour garder ses favoris sur tous ses appareils et retrouver ses contrats. Toujours aucun téléchargement.
-- **À remplir** dans `config/site.json` → `legal` : `siret`, `address`, `mediator` (affichés dans les CGV et les contrats).
+- **À remplir** dans `config/site.json` → `legal` : `mediator` (affiché dans les CGV). Adresse, ville de signature et SIRET : variables `LEGAL_ADDRESS`, `LEGAL_CITY`, `LEGAL_SIRET` (Vercel ou `.env`), imprimées seulement dans les contrats de licence, jamais sur le site ni dans ce dépôt public.

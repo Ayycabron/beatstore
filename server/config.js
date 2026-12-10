@@ -9,6 +9,15 @@ const readJson = (rel) => JSON.parse(readFileSync(path.join(ROOT, rel), 'utf8'))
 
 export const site = readJson('config/site.json');
 export const licenses = readJson('config/licenses.json');
+
+// Identité du vendeur pour les contrats seulement : adresse, ville et SIRET viennent des variables
+// d'environnement (LEGAL_ADDRESS, LEGAL_CITY, LEGAL_SIRET) et ne sont jamais affichés sur les pages publiques.
+export const contractLegal = {
+  ...site.legal,
+  address: (process.env.LEGAL_ADDRESS || site.legal?.address || '').trim(),
+  city: (process.env.LEGAL_CITY || site.legal?.city || '').trim(),
+  siret: (process.env.LEGAL_SIRET || site.legal?.siret || '').trim(),
+};
 export function beatOverrides() {
   // relu à chaque appel : tu peux modifier config/beats.json sans redémarrer en local
   try {

@@ -2,7 +2,7 @@
 // puis la commande est enregistrée avec un contrat à son nom. Le WAV est envoyé depuis /admin.
 import Stripe from 'stripe';
 import { randomBytes, randomUUID } from 'node:crypto';
-import { config, site, licenses, hasStripe } from './config.js';
+import { config, site, licenses, hasStripe, contractLegal } from './config.js';
 import { findBeat, invalidateBeats } from './beats.js';
 import * as store from './store.js';
 import { sendMail } from './mailer.js';
@@ -290,7 +290,7 @@ export function publicOrder(o) {
   const { key, sessionId, history, ...rest } = o;
   return {
     ...rest,
-    legal: { ...site.legal },
+    legal: { ...contractLegal },
     producerName: site.producerName,
     creditLine: o.contract?.fields?.creditLine || site.creditLine,
   };
