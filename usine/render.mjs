@@ -23,6 +23,7 @@ const audio = opt('audio');
 const still = opt('still');
 const name = path.basename(cfgPath, '.json');
 data.fps = fps;
+if (opt('style')) data.style = opt('style'); // barres (défaut), orbe, fumee, cercle
 if (audio) {
   // Cale le drop, l'égaliseur et la forme d'onde sur le vrai son.
   const A = await import('./analyze.mjs');
@@ -43,7 +44,8 @@ if (audio) {
 const outDir = path.join(here, 'out');
 fs.mkdirSync(outDir, { recursive: true });
 
-const browser = await chromium.launch();
+const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const t0 = Date.now();
 const page = await browser.newPage({ viewport: { width: 1080, height: 1920 }, deviceScaleFactor: 1 });
 await page.goto(pathToFileURL(path.join(here, 'template.html')).href);
 await page.evaluate((d) => window.init(d), data);
