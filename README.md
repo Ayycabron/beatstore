@@ -75,7 +75,8 @@ Le plan gratuit de Render met le site en veille après 15 min sans visite (premi
 
 ## À personnaliser
 
-- `config/site.json` : nom, accroche, crédit (« Prod. Théo Hamel »), Instagram, adresse et SIRET pour les contrats, mention TVA (laisse « TVA non applicable, art. 293 B du CGI » seulement si tu es en micro-entreprise en franchise de TVA).
+- `config/site.json` : nom, accroche, crédit (« Prod. Théo Hamel »), Instagram, mention TVA (laisse « TVA non applicable, art. 293 B du CGI » seulement si tu es en micro-entreprise en franchise de TVA).
+- Adresse, ville de signature et SIRET : variables `LEGAL_ADDRESS`, `LEGAL_CITY`, `LEGAL_SIRET` (Vercel ou `.env`), imprimées seulement dans les contrats de licence, jamais sur le site ni dans ce dépôt public.
 - `PAYMENT_INFO` dans `.env` : comment on te paie (affiché dans l'e-mail des licences).
 
 ### Mix & mastering (page `/mix-mastering` + section sur l'accueil)

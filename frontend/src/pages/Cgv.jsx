@@ -16,7 +16,7 @@ export default function Cgv({ cfg }) {
 
         <section>
           <h2>Vendeur</h2>
-          <p>{TODO(legal.legalName)}, producteur de musique ({site.producerName}), micro-entrepreneur. SIRET : {TODO(legal.siret)}. Adresse : {TODO(legal.address)}. {legal.vatMention}.</p>
+          <p>{TODO(legal.legalName)}, producteur de musique ({site.producerName}), micro-entrepreneur{legal.siret ? `, SIRET ${legal.siret}` : ''}. Adresse et SIRET figurent sur le contrat de licence remis à l'achat. {legal.vatMention}.</p>
         </section>
         <section>
           <h2>Ce qui est vendu</h2>
