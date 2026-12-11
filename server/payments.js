@@ -228,7 +228,8 @@ export async function fulfill(sessionId) {
             licenseeAddress: address,
             licenseeEmail: email,
             producerEmail: config.producerEmail || '',
-            priorLicenses: '0',
+            // Exclu : licences non exclusives déjà vendues sur cette prod (hors remboursées)
+            priorLicenses: String(d.orders.filter((x) => x.beat === l.slug && !x.contract?.license?.exclusive && x.status !== 'refunded').length),
             masterRoyalty: '0',
           },
         },

@@ -1,13 +1,13 @@
 #!/usr/bin/env node
 // Monte les vidéos de toutes les prods de catalogue.tsv (colonne 5 = univers d'images, voir pools.json).
-//   node usine/batch-clips.mjs <dossier des MP3> [--pool nuit] [--only slug1,slug2] [--jobs 2] [--force]
+//   node usine/batch-clips.mjs <dossier des MP3> [--pool nuit] [--only slug1,slug2] [--jobs 2] [--force] [--variant 2|3]
 import { spawn, execFileSync } from 'child_process';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 const here = path.dirname(fileURLToPath(import.meta.url));
 const args = process.argv.slice(2), opt = (n) => { const i = args.indexOf('--' + n); return i >= 0 ? args[i + 1] : null; };
-const dir = args[0], jobs = Number(opt('jobs') || 2), only = opt('only')?.split(','), onlyPool = opt('pool'), force = args.includes('--force');
+const dir = args[0], jobs = Number(opt('jobs') || 2), only = opt('only')?.split(','), onlyPool = opt('pool'), force = args.includes('--force'), variant = Number(opt('variant') || 1);
 const pools = JSON.parse(fs.readFileSync(path.join(here, 'pools.json'), 'utf8'));
 const files = {}; // id → fichier, durée
 for (const th of fs.readdirSync(path.join(here, 'footage'), { withFileTypes: true })) if (th.isDirectory())
@@ -19,7 +19,8 @@ const rows = fs.readFileSync(path.join(here, 'catalogue.tsv'), 'utf8').trim().sp
 const todo = [];
 for (const [slug, title, bpm, key, pool] of rows) {
   if ((only && !only.includes(slug)) || (onlyPool && pool !== onlyPool)) continue;
-  const audio = path.join(dir, slug + '.mp3'), out = path.join(here, 'out', slug + '.mp4');
+  const name = slug + (variant > 1 ? '-v' + variant : '');
+  const audio = path.join(dir, slug + '.mp3'), out = path.join(here, 'out', name + '.mp4');
   if (!fs.existsSync(audio)) { console.log('MP3 absent :', slug); continue; }
   if (fs.existsSync(out) && !force) continue;
   const min = 2 * 240 / Number(bpm) + 0.8; // un plan doit tenir 2 mesures
@@ -27,9 +28,11 @@ for (const [slug, title, bpm, key, pool] of rows) {
   if (list.length < 8) { console.log(`Pas assez de plans pour « ${pool} » :`, slug); continue; }
   const r = rng(hash(slug));
   for (let i = list.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [list[i], list[j]] = [list[j], list[i]]; }
-  const cfg = path.join(here, 'videos', slug + '.json');
-  fs.writeFileSync(cfg, JSON.stringify({ slug, title, bpm: Number(bpm), meta: [key, bpm + ' BPM'], duration: 20, dropAt: 8, pool }, null, 2) + '\n');
-  todo.push({ slug, cfg, audio, out, clips: list.slice(0, 14) });
+  // Les variantes prennent d'autres plans : on décale de 14 dans la liste mélangée.
+  const shift = ((variant - 1) * 14) % list.length, picked = [...list.slice(shift), ...list.slice(0, shift)].slice(0, 14);
+  const cfg = path.join(here, 'videos', name + '.json');
+  fs.writeFileSync(cfg, JSON.stringify({ slug: name, title, bpm: Number(bpm), meta: [key, bpm + ' BPM'], duration: 20, dropAt: 8, pool, ...(variant > 1 ? { variant } : {}) }, null, 2) + '\n');
+  todo.push({ slug: name, cfg, audio, out, clips: picked });
 }
 let done = 0; const failed = [];
 const run = (j) => new Promise((res) => {

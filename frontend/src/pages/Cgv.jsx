@@ -37,7 +37,7 @@ export default function Cgv({ cfg }) {
         </section>
         <section>
           <h2>Réclamations et médiation</h2>
-          <p>Pour toute réclamation, réponds à l'e-mail de confirmation de commande. Si aucune solution n'est trouvée, tu peux recourir gratuitement au médiateur de la consommation : {TODO(legal.mediator)}. Tu peux aussi utiliser la plateforme européenne de règlement en ligne des litiges.</p>
+          <p>Pour toute réclamation, réponds à l'e-mail de confirmation de commande. Je m'engage à te répondre et à chercher une solution amiable.{legal.mediator ? ` Si aucune solution n'est trouvée, tu peux recourir gratuitement au médiateur de la consommation : ${legal.mediator}.` : ''}</p>
         </section>
         <section>
           <h2>Droit applicable</h2>

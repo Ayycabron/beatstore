@@ -1,16 +1,14 @@
 # Beatstore : vitrine de prods
 
-Un site simple : on **écoute** les prods (pas de téléchargement), on laisse son **e-mail** pour recevoir une prod, tu reçois la demande, le client reçoit un **lien WeTransfer**, puis tu lui envoies **les licences** en un clic.
+Un site simple : on **écoute** les prods (pas de téléchargement), on **achète une licence** en ligne, puis le client reçoit un **lien WeTransfer**.
 
 ## Le circuit
 
 1. Le visiteur écoute le catalogue (lecteur sans bouton de téléchargement, fichier servi en streaming).
-2. Il clique « Recevoir la prod », laisse son e-mail (+ nom d'artiste et projet, facultatif).
-3. **Toi** : tu reçois un e-mail avec sa demande. **Lui** : il reçoit un accusé de réception.
-4. Sur `/admin`, tu colles le lien WeTransfer → il part au client.
-   Option « réutiliser 3/7 jours » : les demandes suivantes pour la même prod reçoivent ce lien **automatiquement** tant qu'il est valide.
-5. Bouton « Envoyer les licences » → le client reçoit la grille des prix (prix de l'exclu réglable par prod).
-6. Il choisit → « Générer le contrat » pré-rempli → Imprimer / PDF → signature → paiement → tu envoies le WAV.
+2. Il clique « Acheter », choisit sa licence, met son nom, accepte le contrat et paie sur la page Stripe.
+3. La commande arrive sur `/admin`, onglet **Ventes** : tu colles le lien WeTransfer → il part au client.
+
+Détails dans « Paiement en ligne (Stripe) et comptes ».
 
 ## Les licences
 
@@ -132,4 +130,3 @@ Raccourcis du lecteur : `Espace` lecture/pause, `←` `→` ±5 s, `Maj` + `←`
 - **Panier + offre** : `config/site.json` → `"offer": { "buy": 2, "free": 1 }` = sur 3 prods au panier, la moins chère est offerte (hors exclu). Supprime la ligne pour arrêter l'offre. Un contrat par prod ; un seul lien WeTransfer pour toute la commande depuis l'admin.
 - **Page par prod** : `/prod/nom-de-la-prod`, avec aperçu (titre, cover) quand on partage le lien.
 - **Mes prods** : cœur sur chaque prod, liste à réécouter dans « Mes prods ». Connexion par lien e-mail (SMTP requis) pour garder ses favoris sur tous ses appareils et retrouver ses contrats. Toujours aucun téléchargement.
-- **À remplir** dans `config/site.json` → `legal` : `mediator` (affiché dans les CGV). Adresse, ville de signature et SIRET : variables `LEGAL_ADDRESS`, `LEGAL_CITY`, `LEGAL_SIRET` (Vercel ou `.env`), imprimées seulement dans les contrats de licence, jamais sur le site ni dans ce dépôt public.

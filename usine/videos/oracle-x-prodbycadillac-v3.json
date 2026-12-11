@@ -1,0 +1,13 @@
+{
+  "slug": "oracle-x-prodbycadillac-v3",
+  "title": "ORACLE",
+  "bpm": 155,
+  "meta": [
+    "E",
+    "155 BPM"
+  ],
+  "duration": 20,
+  "dropAt": 8,
+  "pool": "nuit",
+  "variant": 3
+}
